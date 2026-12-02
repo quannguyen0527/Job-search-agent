@@ -153,7 +153,7 @@ def compute(cv_md: str, req: dict[str, Any], profile: dict[str, Any],
 
     matched = [k for k in keywords if keyword_in_text(k, text)]
     missing = [k for k in keywords if k not in matched]
-    injectable = [k for k in missing if keyword_in_text(k, ptext)]
+    injectable = [k for k in missing if keyword_in_text(k, ptext) or k.lower() in known]
     non_injectable = [k for k in missing if k not in injectable]
 
     # Keywords that are skills you know: are they on this CV?
