@@ -161,5 +161,9 @@ def added_terms(bullet: str, source_text: str, known: Iterable[str], extra_ok: I
     allowed = _words(source_text)
     for term in [*known, *extra_ok]:
         allowed |= _words(term) | {term.lower()}
-    return sorted(t for t in fact_tokens(strip_bold(bullet))
-                  if t not in allowed and t not in NEUTRAL and not re.fullmatch(r"[\d.,%x+]+", t))
+    def ok(t: str) -> bool:
+        singular = t[:-1] if t.endswith("s") else t  # "RPCs", "APIs", "LLMs"
+        return (t in allowed or t in NEUTRAL or singular in allowed or singular in NEUTRAL
+                or bool(re.fullmatch(r"[\d.,%x+]+", t)))
+
+    return sorted(t for t in fact_tokens(strip_bold(bullet)) if not ok(t))
