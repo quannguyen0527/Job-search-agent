@@ -13,9 +13,11 @@ STAGES: list[tuple[str, str, Callable[[str], str]]] = [
     (db.SCREENED, "Researcher", researcher.run),
     # GATE 1: researched -> approved happens only via `jsa approve`
     (db.APPROVED, "CV builder", cv_builder.run),
-    (db.DRAFTED, "Interview prep", interview_prep.run),
-    (db.PREPPED, "Applier", applier.run),
+    (db.DRAFTED, "Applier", applier.run),
+    (db.PREPPED, "Applier", applier.run),            # legacy jobs prepped before this change
     # GATE 2: ready_for_review -> submit_approved happens only via `jsa approve`
+    # Interview prep waits until the company replies: `jsa reply <job>` (you, or the Gmail check)
+    (db.INTERVIEWING, "Interview prep", interview_prep.run),
 ]
 STAGE_BY_STATUS = {s: (name, fn) for s, name, fn in STAGES}
 

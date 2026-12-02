@@ -105,7 +105,7 @@ def approve(job: str) -> None:
     j = db.get_job(job)
     if j["status"] == db.RESEARCHED:
         db.advance(j["id"], db.APPROVED, "user", "approved for CV writing")
-        console.print(f"Approved. Run `jsa run {j['id']}` to write the CV, prep and packet.")
+        console.print(f"Approved. Run `jsa run {j['id']}` to write the CV and packet.")
     elif j["status"] == db.READY:
         db.advance(j["id"], db.SUBMIT_APPROVED, "user", "packet approved")
         console.print(f"Packet approved. Submit it yourself at:\n  {j['url']}\n"
@@ -137,6 +137,41 @@ def mark(job: str, new_status: str = typer.Argument(..., help="applied | intervi
     j = db.get_job(job)
     db.advance(j["id"], new_status, "user")
     console.print(f"{j['id']} -> {new_status}")
+    if new_status == db.INTERVIEWING:   # you heard back: build the interview prep now
+        pipeline.run_job(j["id"], log=lambda m: console.print(m))
+
+
+@app.command()
+def reply(job: str,
+          file: Optional[Path] = typer.Option(None, help="Saved email text from the company"),
+          note: Optional[str] = typer.Option(None, help="Or a short note, e.g. 'recruiter call Friday'"),
+          by: str = typer.Option("user", help="user | inbox (the Gmail check)"),
+          force: bool = typer.Option(False, help="Treat it as a next step even if it doesn't look like one")) -> None:
+    """Record a company's reply. A real next step (interview, OA, recruiter call) starts interview prep."""
+    from . import inbox
+    if by not in {"user", "inbox"}:
+        raise typer.BadParameter("--by must be user or inbox")
+    text = file.read_text(encoding="utf-8") if file else (note or "")
+    if not text.strip():
+        raise typer.BadParameter("give --file or --note")
+    j = db.get_job(job)
+    kind = inbox.record_reply(j["id"], text, actor=by, force=force or (by == "user" and note is not None))
+    console.print(f"{j['company']}: reply classified as [bold]{kind}[/bold]")
+    if kind == "next_step":
+        pipeline.run_job(j["id"], log=lambda m: console.print(m))
+        console.print(f"Interview prep: jobs/{j['id']}/interview_prep.md")
+    elif kind == "rejection":
+        console.print(f"Looks like a rejection. Close it with `jsa mark {j['id']} closed` if so.")
+    else:
+        console.print("No next step in it (auto-acknowledgement or unclear); nothing changed. Use --force to override.")
+
+
+@app.command("applied-companies")
+def applied_companies() -> None:
+    """Jobs waiting on a company reply, for the Gmail check (company, job id, applied date)."""
+    from . import inbox
+    for j in inbox.waiting_jobs():
+        console.print(f"{j['company']}\t{j['id']}\t{(j['applied_at'] or '')[:10]}\t{j['title']}")
 
 
 @app.command()

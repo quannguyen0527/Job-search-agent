@@ -37,7 +37,7 @@ def test_wrong_agent_or_order_is_rejected():
 def test_only_user_can_mark_applied_and_only_after_approval():
     jid = _job()
     for to, actor in [(db.SCREENED, "finder"), (db.RESEARCHED, "researcher"), (db.APPROVED, "user"),
-                      (db.DRAFTED, "cv_builder"), (db.PREPPED, "interview_prep"), (db.READY, "applier")]:
+                      (db.DRAFTED, "cv_builder"), (db.READY, "applier")]:
         db.advance(jid, to, actor)
     with pytest.raises(db.TransitionError):
         db.advance(jid, db.APPLIED, "user")          # gate 2 not passed yet

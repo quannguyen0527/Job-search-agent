@@ -20,11 +20,12 @@ RESEARCHED = "researched"          # GATE 1: waits for you
 APPROVED = "approved"
 REJECTED = "rejected"
 DRAFTED = "drafted"
-PREPPED = "prepped"
+PREPPED = "prepped"                # legacy: older jobs prepped before applying
 READY = "ready_for_review"         # GATE 2: waits for you
 SUBMIT_APPROVED = "submit_approved"
 APPLIED = "applied"
-INTERVIEWING = "interviewing"
+INTERVIEWING = "interviewing"      # the company replied: interview prep runs now
+INTERVIEW_READY = "interview_ready"
 OFFER = "offer"
 CLOSED = "closed"
 NEEDS_ATTENTION = "needs_attention"
@@ -37,16 +38,20 @@ TRANSITIONS: dict[tuple[str, str], set[str]] = {
     (RESEARCHED, APPROVED): {"user"},
     (APPROVED, DRAFTED): {"cv_builder"},
     (APPROVED, NEEDS_ATTENTION): {"cv_builder"},
-    (DRAFTED, PREPPED): {"interview_prep"},
-    (PREPPED, READY): {"applier"},
+    (DRAFTED, READY): {"applier"},            # packet right after the CV; prep waits for a reply
+    (PREPPED, READY): {"applier"},            # legacy
     (READY, SUBMIT_APPROVED): {"user"},
     (READY, APPROVED): {"user"},              # ask for a redraft
-    (DRAFTED, APPROVED): {"user"},            # redraft before prep (jsa tailor)
+    (DRAFTED, APPROVED): {"user"},            # redraft (jsa tailor)
     (PREPPED, APPROVED): {"user"},
     (NEEDS_ATTENTION, APPROVED): {"user"},    # retry after fixing the profile
     (SUBMIT_APPROVED, APPLIED): {"user"},
-    (APPLIED, INTERVIEWING): {"user"},
+    # A real reply from the company (you, or the Gmail check) unlocks interview prep.
+    (APPLIED, INTERVIEWING): {"user", "inbox"},
+    (SUBMIT_APPROVED, INTERVIEWING): {"user", "inbox"},
+    (INTERVIEWING, INTERVIEW_READY): {"interview_prep"},
     (INTERVIEWING, OFFER): {"user"},
+    (INTERVIEW_READY, OFFER): {"user"},
 }
 # The user may reject or close a job from any status.
 USER_ANYTIME = {CLOSED, REJECTED}
