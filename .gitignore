@@ -9,3 +9,6 @@ data/h1b_employers.json
 jobs/*
 !jobs/.gitkeep
 .pytest_cache/
+
+# session handoff notes contain personal details; keep local
+HANDOFF.md
