@@ -1,6 +1,7 @@
 """Turn a verified CV selection + your profile into Jake's-template LaTeX and Markdown."""
 from __future__ import annotations
 
+import html
 import re
 import shutil
 import subprocess
@@ -147,12 +148,102 @@ def render_md(ctx: dict[str, Any]) -> str:
     return "\n".join(out).rstrip() + "\n"
 
 
-def build_pdf(tex_path: Path) -> Path | None:
-    """Compile with tectonic or pdflatex if one is installed; otherwise return None."""
+def _h(value: Any) -> str:
+    # LaTeX "--" is an en dash; print it as one in HTML too
+    return html.escape("" if value is None else str(value)).replace(" -- ", " – ")
+
+
+HTML_CSS = """
+@page { size: letter; margin: 0.5in 0.55in; }
+body { font-family: "Latin Modern Roman", "CMU Serif", "Computer Modern", Georgia, "Times New Roman", serif;
+       font-size: 10.5pt; line-height: 1.22; color: #000; margin: 0; }
+h1 { font-size: 24pt; font-variant: small-caps; font-weight: bold; text-align: center; margin: 0 0 2pt; }
+.contact { text-align: center; font-size: 9.5pt; margin-bottom: 6pt; }
+.contact a { color: #000; }
+h2 { font-size: 12.5pt; font-variant: small-caps; font-weight: normal; border-bottom: 0.6pt solid #000;
+     margin: 9pt 0 4pt; padding-bottom: 1pt; }
+.row { display: flex; justify-content: space-between; }
+.entry { margin: 0 0 4pt 0.15in; }
+.sub { font-style: italic; font-size: 9.5pt; }
+ul { margin: 1pt 0 3pt 0.15in; padding-left: 0.18in; }
+li { font-size: 9.5pt; margin: 0 0 1pt; }
+.skills { margin-left: 0.15in; font-size: 9.5pt; }
+"""
+
+
+def render_html(ctx: dict[str, Any]) -> str:
+    """Jake's-template look in HTML, for PDF printing when no LaTeX is installed."""
+    contact = " | ".join(f'<a href="{_h(c["url"])}">{_h(c["label"])}</a>' if c["url"] else _h(c["label"])
+                         for c in ctx["contact"])
+    out = [f"<!doctype html><html><head><meta charset='utf-8'><title>{_h(ctx['name'])}</title>",
+           f"<style>{HTML_CSS}</style></head><body>",
+           f"<h1>{_h(ctx['name'])}</h1><div class='contact'>{contact}</div>"]
+
+    def bullets(items: list[str]) -> str:
+        return ("<ul>" + "".join(f"<li>{_h(b)}</li>" for b in items) + "</ul>") if items else ""
+
+    if ctx["education"]:
+        out.append("<h2>Education</h2>")
+        for e in ctx["education"]:
+            gpa = f", GPA: {_h(e['gpa'])}" if e.get("gpa") else ""
+            cw = [f"<b>Relevant Coursework:</b> {_h(', '.join(e['coursework']))}"] if e.get("coursework") else []
+            out.append(f"<div class='entry'><div class='row'><b>{_h(e['school'])}</b><span>{_h(e['location'])}</span></div>"
+                       f"<div class='row sub'><span>{_h(e['degree'])}{gpa}</span><span>{_h(e['dates'])}</span></div>"
+                       + ("<ul>" + "".join(f"<li>{c}</li>" for c in cw) + "</ul>" if cw else "") + "</div>")
+    if ctx["experience"]:
+        out.append("<h2>Experience</h2>")
+        for x in ctx["experience"]:
+            out.append(f"<div class='entry'><div class='row'><b>{_h(x['title'])}</b><span>{_h(x['dates'])}</span></div>"
+                       f"<div class='row sub'><span>{_h(x['company'])}</span><span>{_h(x['location'])}</span></div>"
+                       f"{bullets(x['bullets'])}</div>")
+    if ctx["projects"]:
+        out.append("<h2>Projects</h2>")
+        for p in ctx["projects"]:
+            tech = f" | <i>{_h(', '.join(p['tech']))}</i>" if p["tech"] else ""
+            out.append(f"<div class='entry'><div class='row'><span><b>{_h(p['name'])}</b>{tech}</span>"
+                       f"<span>{_h(p['dates'])}</span></div>{bullets(p['bullets'])}</div>")
+    if ctx["skills"]:
+        out.append("<h2>Technical Skills</h2><div class='skills'>"
+                   + "<br>".join(f"<b>{_h(label)}</b>: {_h(', '.join(items))}" for label, items in ctx["skills"])
+                   + "</div>")
+    if ctx["activities"]:
+        out.append("<h2>Honors &amp; Activities</h2>")
+        for a in ctx["activities"]:
+            out.append(f"<div class='entry'><div class='row'><b>{_h(a['role'])}</b><span>{_h(a['dates'])}</span></div>"
+                       f"<div class='sub'>{_h(a['org'])}</div>{bullets(a['bullets'])}</div>")
+    out.append("</body></html>")
+    return "\n".join(out)
+
+
+BROWSERS = [
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+]
+
+
+def _browser() -> str | None:
+    for name in ("msedge", "google-chrome", "chromium", "chrome"):
+        if shutil.which(name):
+            return shutil.which(name)
+    return next((b for b in BROWSERS if Path(b).exists()), None)
+
+
+def build_pdf(tex_path: Path, ctx: dict[str, Any] | None = None) -> Path | None:
+    """cv.pdf from LaTeX (tectonic/pdflatex) if installed, else from HTML via headless Edge/Chrome."""
+    pdf = tex_path.with_suffix(".pdf")
     for exe, args in (("tectonic", ["--keep-logs"]), ("pdflatex", ["-interaction=nonstopmode"])):
         if shutil.which(exe):
-            subprocess.run([exe, *args, tex_path.name], cwd=tex_path.parent,
-                           capture_output=True, timeout=180)
-            pdf = tex_path.with_suffix(".pdf")
-            return pdf if pdf.exists() else None
-    return None
+            subprocess.run([exe, *args, tex_path.name], cwd=tex_path.parent, capture_output=True, timeout=180)
+            if pdf.exists():
+                return pdf
+    browser = _browser()
+    if ctx is None or browser is None:
+        return None
+    html_path = tex_path.with_suffix(".html")
+    html_path.write_text(render_html(ctx), encoding="utf-8")
+    subprocess.run([browser, "--headless", "--disable-gpu", "--no-pdf-header-footer",
+                    f"--print-to-pdf={pdf.resolve()}", html_path.resolve().as_uri()],
+                   capture_output=True, timeout=120)
+    return pdf if pdf.exists() else None

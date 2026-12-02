@@ -113,7 +113,7 @@ def run(job_id: str) -> str:
     tex = out / "cv.tex"
     tex.write_text(render.render_tex(ctx), encoding="utf-8")
     (out / "cv.md").write_text(render.render_md(ctx), encoding="utf-8")
-    render.build_pdf(tex)
+    render.build_pdf(tex, ctx)
     (out / "cover_letter.md").write_text(cv["cover_letter"].strip() + "\n", encoding="utf-8")
     (out / "learning_plan.md").write_text(learning_md(job, cv, project_ids), encoding="utf-8")
     db.advance(job["id"], db.DRAFTED, "cv_builder", f"keyword coverage {coverage_score(cv)}%")
