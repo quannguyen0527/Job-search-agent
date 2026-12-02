@@ -59,9 +59,9 @@ def run(existing: dict[str, Any] | None = None) -> dict[str, Any]:
                   "github": ask("GitHub URL", links.get("github", "")),
                   "website": ask("Portfolio/website URL (optional)", links.get("website", ""))}
     p["work_authorization"] = ask(
-        "Work authorization, exactly as you'd state it on applications\n"
+        "Work authorization for application forms (optional; blank = you answer it yourself)\n"
         "  (e.g. 'F-1 STEM OPT through 2029; will require H-1B sponsorship')",
-        p.get("work_authorization", ""), required=True)
+        p.get("work_authorization", ""))
 
     console.rule("Education")
     edu = p.get("education") or []
