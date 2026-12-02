@@ -139,9 +139,10 @@ def render_md(ctx: dict[str, Any]) -> str:
         out += [f"- **{label}:** {', '.join(items)}" for label, items in ctx["skills"]]
         out.append("")
     if ctx["activities"]:
-        out.append("## Leadership & Activities")
+        out.append("## Honors & Activities")
         for a in ctx["activities"]:
-            out.append(f"**{a['role']}**, {a['org']} ({a['dates']})")
+            dates = f" ({a['dates']})" if a["dates"] else ""
+            out.append(f"**{a['role']}**, {a['org']}{dates}")
             out += [f"- {b}" for b in a["bullets"]] + [""]
     return "\n".join(out).rstrip() + "\n"
 

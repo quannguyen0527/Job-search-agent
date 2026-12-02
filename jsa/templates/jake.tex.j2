@@ -90,11 +90,13 @@
     \resumeSubheading
       {((( x.title | tex )))}{((( x.dates | tex )))}
       {((( x.company | tex )))}{((( x.location | tex )))}
+((* if x.bullets *))
       \resumeItemListStart
 ((* for b in x.bullets *))
         \resumeItem{((( b | tex )))}
 ((* endfor *))
       \resumeItemListEnd
+((* endif *))
 ((* endfor *))
   \resumeSubHeadingListEnd
 ((* endif *))
@@ -105,11 +107,13 @@
 ((* for p in projects *))
       \resumeProjectHeading
           {\textbf{((( p.name | tex )))}((* if p.tech *)) $|$ \emph{((( p.tech | join(', ') | tex )))}((* endif *))}{((( p.dates | tex )))}
+((* if p.bullets *))
           \resumeItemListStart
 ((* for b in p.bullets *))
             \resumeItem{((( b | tex )))}
 ((* endfor *))
           \resumeItemListEnd
+((* endif *))
 ((* endfor *))
     \resumeSubHeadingListEnd
 ((* endif *))
@@ -126,17 +130,19 @@
 ((* endif *))
 
 ((* if activities *))
-\section{Leadership \& Activities}
+\section{Honors \& Activities}
   \resumeSubHeadingListStart
 ((* for a in activities *))
     \resumeSubheading
       {((( a.role | tex )))}{((( a.dates | tex )))}
       {((( a.org | tex )))}{}
+((* if a.bullets *))
       \resumeItemListStart
 ((* for b in a.bullets *))
         \resumeItem{((( b | tex )))}
 ((* endfor *))
       \resumeItemListEnd
+((* endif *))
 ((* endfor *))
   \resumeSubHeadingListEnd
 ((* endif *))
