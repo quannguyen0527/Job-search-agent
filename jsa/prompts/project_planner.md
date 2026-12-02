@@ -10,7 +10,8 @@ For each project give:
 - `slug` (kebab-case, short), `name`, a one-line `pitch`
 - `why_it_matches`: which requirements and keywords it covers, and why a hiring manager at this
   company would care (tie it to their product or domain where the research supports it)
-- `tech`: the stack, using the job's own technologies where sensible
+- `tech`: the 4-6 core technologies, using the job's own where sensible (short names, e.g. "Go",
+  "Kafka"; put details like versions or local tooling in `scope` instead)
 - `scope`: what the MVP must do, small enough for one person to finish in 2-4 weeks part-time
 - `milestones`: weekly goals, each one shippable
 - `stretch_goals`

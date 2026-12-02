@@ -68,7 +68,9 @@ def screen(job_id: str) -> str:
 
     profile = prof.load()
     prompt = (f"Candidate profile (YAML):\n{prof.summary_for_prompt(profile)}\n\n"
-              f"Rule-based sponsorship check: {label} {evidence}\n\n{posting_block(job)}")
+              f"Keyword pre-check for sponsorship wording: {label}"
+              + (f' (matched: "{evidence}")' if evidence else " (no sponsorship wording found)")
+              + f"\n\n{posting_block(job)}")
     res = llm.run_agent(SPEC, prompt)
     write_json(out_dir / "screen.json", res)
     final_label = label if label == sponsorship.SPONSORS else res["sponsorship"]

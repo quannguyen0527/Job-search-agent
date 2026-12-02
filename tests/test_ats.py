@@ -38,5 +38,12 @@ def test_url_patterns_match():
     assert ats._URL_PATTERNS[1][1].search("https://jobs.lever.co/palantir/0b0c2f7e-1111-2222-3333-444455556666")
 
 
+def test_heading_tech_is_short():
+    from jsa.render import heading_tech
+    long = ["Go", "gRPC", "Kafka (KRaft mode in Docker)", "Python", "PostgreSQL", "Docker", "Kubernetes",
+            "AWS EKS (stretch)", "go"]
+    assert heading_tech(long) == ["Go", "gRPC", "Kafka", "Python", "PostgreSQL", "Docker"]
+
+
 def test_tex_escape():
     assert tex_escape("C# & 100% _x_") == r"C\# \& 100\% \_x\_"

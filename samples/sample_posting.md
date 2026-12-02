@@ -22,7 +22,7 @@ schedule jobs and expose APIs to our web dashboard.
 - Join code reviews and an on-call rotation with mentoring
 
 ## What we're looking for
-- BS/MS in Computer Science or related field, graduating between Dec 2025 and Aug 2026
+- BS/MS in Computer Science or related field, graduated or graduating between May 2025 and Aug 2027
 - Solid fundamentals in data structures, algorithms and object-oriented design
 - Experience with Python, Java, Go or C++ through internships, research or projects
 - Familiarity with SQL and relational databases

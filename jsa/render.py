@@ -45,6 +45,21 @@ def _dates(item: dict[str, Any]) -> str:
     return ""
 
 
+MAX_HEADING_TECH = 6
+
+
+def heading_tech(tech: list[str]) -> list[str]:
+    """Short tech list for a project heading: drop stretch items and (details), keep the first few."""
+    out = []
+    for t in tech:
+        if "stretch" in t.lower():
+            continue
+        t = re.sub(r"\s*\(.*?\)", "", t).strip()
+        if t and t.lower() not in {x.lower() for x in out}:
+            out.append(t)
+    return out[:MAX_HEADING_TECH]
+
+
 def build_context(cv: dict[str, Any], profile: dict[str, Any], job: dict[str, Any]) -> dict[str, Any]:
     idx = prof.source_index(profile)
     links = profile.get("links") or {}
@@ -76,8 +91,8 @@ def build_context(cv: dict[str, Any], profile: dict[str, Any], job: dict[str, An
         p = idx[f"proj:{x['id']}"]
         built = p.get("status") == "built"
         name = p["name"] + ("" if built else " (In Progress)")
-        projects.append({"name": name, "tech": p.get("tech", []),
-                         "dates": _dates(p) if built else "In Progress",
+        projects.append({"name": name, "tech": heading_tech(p.get("tech", [])),
+                         "dates": _dates(p) if built else "",
                          "bullets": [b["text"] for b in x["bullets"]], "built": built,
                          "repo_url": p.get("repo_url")})
 
@@ -111,15 +126,14 @@ def render_md(ctx: dict[str, Any]) -> str:
         out.append("## Experience")
         for x in ctx["experience"]:
             out.append(f"**{x['title']}**, {x['company']} — {x['location']} ({x['dates']})")
-            out += [f"- {b}" for b in x["bullets"]]
-        out.append("")
+            out += [f"- {b}" for b in x["bullets"]] + [""]
     if ctx["projects"]:
         out.append("## Projects")
         for p in ctx["projects"]:
             tech = f" | *{', '.join(p['tech'])}*" if p["tech"] else ""
-            out.append(f"**{p['name']}**{tech} ({p['dates']})")
-            out += [f"- {b}" for b in p["bullets"]]
-        out.append("")
+            dates = f" ({p['dates']})" if p["dates"] else ""
+            out.append(f"**{p['name']}**{tech}{dates}")
+            out += [f"- {b}" for b in p["bullets"]] + [""]
     if ctx["skills"]:
         out.append("## Technical Skills")
         out += [f"- **{label}:** {', '.join(items)}" for label, items in ctx["skills"]]
@@ -128,7 +142,7 @@ def render_md(ctx: dict[str, Any]) -> str:
         out.append("## Leadership & Activities")
         for a in ctx["activities"]:
             out.append(f"**{a['role']}**, {a['org']} ({a['dates']})")
-            out += [f"- {b}" for b in a["bullets"]]
+            out += [f"- {b}" for b in a["bullets"]] + [""]
     return "\n".join(out).rstrip() + "\n"
 
 
