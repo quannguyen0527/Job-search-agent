@@ -140,6 +140,81 @@ def mark(job: str, new_status: str = typer.Argument(..., help="applied | intervi
 
 
 @app.command()
+def score(job: str) -> None:
+    """Score a drafted CV against its posting (0-100) and list the top fixes."""
+    from .agents import scorer
+    j = db.get_job(job)
+    res = scorer.run(j["id"])
+    console.print(f"[bold]{res['score']}/100[/bold]  details: jobs/{j['id']}/score.md")
+    for f in res["top_fixes"]:
+        console.print(f"  - {f['fix']}" + ("" if f["fixable_now"] else "  [dim](needs new experience)[/dim]"))
+
+
+@app.command()
+def tailor(job: str, target: int = typer.Option(90, help="Stop once the match score reaches this"),
+           rounds: int = typer.Option(3, help="Max redraft rounds")) -> None:
+    """Redraft a job's CV in a loop (draft -> score -> fix) and keep the best-scoring version.
+
+    Running this is your approval to (re)write the CV for this job. Every draft still has to
+    pass the honesty checker. It stops at gate 2 as usual; nothing is submitted.
+    """
+    import shutil
+
+    from .agents import cv_builder, scorer
+    j = db.get_job(job)
+    out = config.jobs_dir() / j["id"]
+    best: tuple[int, Path] | None = None
+    feedback: list[str] | None = None
+
+    def feedback_from(res: dict) -> list[str]:
+        weak = [f"{q['requirement']} (currently {q['met']})" for q in res["requirements"] if q["met"] != "full"]
+        return ([f["fix"] for f in res["top_fixes"] if f["fixable_now"]]
+                + ["Requirements the scorer marked unmet; cover them wherever the profile supports it: "
+                   + "; ".join(weak)])
+
+    if (out / "score.json").exists():  # continue from the last scored draft
+        import json
+        prev = json.loads((out / "score.json").read_text(encoding="utf-8"))
+        feedback = feedback_from(prev)
+        keep = out / "round0"
+        if keep.exists():
+            shutil.rmtree(keep)
+        keep.mkdir()
+        for name in ("cv.json", "cv.md", "cv.tex", "cv.pdf", "cover_letter.md", "score.md", "score.json"):
+            if (out / name).exists():
+                shutil.copy2(out / name, keep / name)
+        best = (prev["score"], keep)
+        console.print(f"Starting from the last draft: {prev['score']}/100")
+    for i in range(1, rounds + 1):
+        if db.get_job(j["id"])["status"] != db.APPROVED:
+            db.advance(j["id"], db.APPROVED, "user", f"tailor round {i}")
+        status = cv_builder.run(j["id"], feedback=feedback)
+        if status != db.DRAFTED:
+            console.print(f"[red]Round {i}: CV failed the honesty check; see verify_report.md[/red]")
+            break
+        res = scorer.run(j["id"])
+        console.print(f"Round {i}: [bold]{res['score']}/100[/bold]")
+        snap = out / f"round{i}"
+        if snap.exists():
+            shutil.rmtree(snap)
+        snap.mkdir()
+        for name in ("cv.json", "cv.md", "cv.tex", "cv.pdf", "cover_letter.md", "score.md", "score.json"):
+            if (out / name).exists():
+                shutil.copy2(out / name, snap / name)
+        if best is None or res["score"] > best[0]:
+            best = (res["score"], snap)
+        if res["score"] >= target:
+            break
+        feedback = feedback_from(res)
+    if best:
+        for f in best[1].iterdir():
+            shutil.copy2(f, out / f.name)
+        db.update_job(j["id"], fit_score=best[0])
+        console.print(f"Kept the best draft: [bold]{best[0]}/100[/bold] ({best[1].name})")
+        pipeline.run_job(j["id"], log=lambda m: console.print(m))
+
+
+@app.command()
 def login() -> None:
     """Sign in to Claude with the CLI bundled in the Agent SDK (only needed without ANTHROPIC_API_KEY)."""
     import subprocess

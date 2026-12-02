@@ -86,21 +86,22 @@ def coverage_score(cv: dict[str, Any]) -> int:
     return round(100 * m / (m + x)) if m + x else 0
 
 
-def run(job_id: str) -> str:
+def run(job_id: str, feedback: list[str] | None = None, replan: bool = False) -> str:
     job = db.get_job(job_id)
     if job["status"] != db.APPROVED:
         raise NotApproved(f"{job['id']} is '{job['status']}'. Run `jsa approve {job['id']}` first.")
     out = db.job_dir(job["id"])
     profile = prof.load()
 
-    project_ids = plan_projects(job, out, profile)
+    existing = [p["id"] for p in db.list_projects(job["id"])]
+    project_ids = existing if existing and not replan else plan_projects(job, out, profile)
     profile = prof.load()  # planner projects are now in the source index
 
-    cv = write_cv(job, out, profile)
+    cv = write_cv(job, out, profile, feedback=feedback)
     problems = verify.verify(cv, profile)
     if problems:
         write_json(out / "cv_rejected_draft.json", cv)
-        cv = write_cv(job, out, profile, feedback=problems)
+        cv = write_cv(job, out, profile, feedback=(feedback or []) + problems)
         problems = verify.verify(cv, profile)
     write_json(out / "cv.json", cv)
     report = ["# Honesty check", ""] + ([f"- FAIL: {p}" for p in problems] or ["- PASS: every claim traces to your profile"])

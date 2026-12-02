@@ -28,10 +28,15 @@ ROLE_RE = re.compile(r"\b(software|swe|backend|back-end|frontend|front-end|full[
 JUNIOR_RE = re.compile(r"\b(new grad|new graduate|graduate|entry[- ]level|junior|early career|university|"
                        r"associate|engineer i\b|swe i\b|level i\b|l3\b|ic1\b|ic2\b|202[5-9])", re.I)
 SENIOR_RE = re.compile(r"\b(senior|sr\.?|staff|principal|lead|manager|director|head of|architect|"
-                       r"intern|internship|co-?op|ii\b|iii\b|iv\b|l5|l6|"
+                       r"ii\b|iii\b|iv\b|l5|l6|"
                        # not software engineering roles
                        r"support|analyst|phd|research scientist|strategist|recruit\w*|sales|account|"
-                       r"solutions|customer|technician|designer|product manager)\b", re.I)
+                       r"solutions|customer|technician|designer|product manager|product design|"
+                       r"high school|electrical|mechanical|hardware|it engineer)\b", re.I)
+NON_US_RE = re.compile(r"\b(toronto|vancouver|montreal|ontario|canada|london|dublin|france|paris|berlin|"
+                       r"amsterdam|bangalore|bengaluru|india|singapore|tokyo|sydney|mexico|brazil|"
+                       r"taiwan|denmark|aarhus|poland|israel|uk|united kingdom|germany)\b", re.I)
+INTERN_RE = re.compile(r"\b(intern|interns|internship|co-?op)\b", re.I)
 US_STATES = ["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware",
              "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky",
              "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri",
@@ -117,10 +122,12 @@ def fetch_board(company: str, ats: str, slug: str, client: httpx.Client | None =
             client.close()
 
 
-def is_entry_level_swe(p: dict[str, Any]) -> bool:
+def is_entry_level_swe(p: dict[str, Any], include_internships: bool = False) -> bool:
     title = p["title"]
     if not ROLE_RE.search(title) or SENIOR_RE.search(title):
         return False
+    if INTERN_RE.search(title):
+        return include_internships
     # Accept explicit junior titles, or plain "Software Engineer" with no level marker.
     return bool(JUNIOR_RE.search(title)) or bool(re.fullmatch(r"(software|backend|frontend|full[- ]?stack)?\s*"
                                                               r"(software )?(engineer|developer)( \(.+\))?",
@@ -131,14 +138,18 @@ def is_us(p: dict[str, Any]) -> bool:
     loc = (p.get("location") or "").strip()
     if not loc:
         return True
-    if re.search(r"\b(US|USA|U\.S\.A?\.?|United States|America)\b", loc) or US_STATE_RE.search(loc) \
-            or re.search(r",\s*(" + "|".join(US_STATE_ABBR) + r")\b", loc):
+    if re.search(r"\b(US|USA|U\.S\.A?\.?|United States|America)\b", loc) or US_STATE_RE.search(loc):
+        return True
+    if NON_US_RE.search(loc):   # e.g. "Toronto, ON, CA": ", CA" here means Canada
+        return False
+    if re.search(r",\s*(" + "|".join(US_STATE_ABBR) + r")\b", loc):
         return True
     # "Remote" alone counts as US; "Remote - Canada" doesn't.
     return bool(re.fullmatch(r"\(?remote\)?", loc, re.I))
 
 
-def search(companies: Iterable[dict[str, Any]], limit_per_company: int = 5) -> tuple[list[dict[str, Any]], list[str]]:
+def search(companies: Iterable[dict[str, Any]], limit_per_company: int = 5,
+           include_internships: bool = False) -> tuple[list[dict[str, Any]], list[str]]:
     """Fetch boards for each company and keep entry-level US SWE roles. Returns (postings, errors)."""
     results: list[dict[str, Any]] = []
     errors: list[str] = []
@@ -151,7 +162,7 @@ def search(companies: Iterable[dict[str, Any]], limit_per_company: int = 5) -> t
             except (httpx.HTTPError, ValueError) as e:
                 errors.append(f"{c['name']} ({c['ats']}/{c['slug']}): {e.__class__.__name__}")
                 continue
-            keep = [j for j in jobs if is_entry_level_swe(j) and is_us(j)]
+            keep = [j for j in jobs if is_entry_level_swe(j, include_internships) and is_us(j)]
             results.extend(keep[:limit_per_company])
     return results, errors
 

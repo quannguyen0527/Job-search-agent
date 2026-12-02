@@ -50,6 +50,7 @@ MODELS = {
     "cv_builder": "claude-opus-5-5",
     "interview_prep": "claude-sonnet-5-5",
     "applier": "claude-haiku-5-5",
+    "scorer": "claude-sonnet-5-5",
 }
 
 EFFORT = {
@@ -59,6 +60,7 @@ EFFORT = {
     "cv_builder": "high",
     "interview_prep": "medium",
     "applier": "low",
+    "scorer": "medium",
 }
 
 FOLLOW_UP_DAYS = 10

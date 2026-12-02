@@ -83,9 +83,11 @@ def test_built_project_tech_counts_as_skill():
     assert check(cv) == []
 
 
-def test_max_two_projects():
-    for i in range(2):
+def test_max_three_projects():
+    for i in range(3):
         db.add_project(f"p{i}", None, f"P{i}", {"tech": []}, None)
     cv = copy.deepcopy(GOOD)
     cv["projects"] += [{"id": f"p{i}", "bullets": []} for i in range(2)]
-    assert any("at most 2" in p for p in check(cv))
+    assert not any("at most" in p for p in check(cv))   # 3 is allowed
+    cv["projects"].append({"id": "p2", "bullets": []})
+    assert any("at most 3" in p for p in check(cv))

@@ -37,7 +37,11 @@ def discover(n_companies: int | None = None, limit_per_company: int = 5, dry_run
         companies = [c for c in companies if c["name"].lower() in wanted or c["slug"] in wanted]
     if n_companies:
         companies = companies[:n_companies]
-    postings, errors = ats.search(companies, limit_per_company)
+    try:
+        prefs = prof.load().get("job_preferences") or {}
+    except prof.ProfileMissing:
+        prefs = {}
+    postings, errors = ats.search(companies, limit_per_company, bool(prefs.get("include_internships")))
     kept, dropped, added = [], [], []
     for p in postings:
         label, evidence = sponsorship.classify(p["description"])

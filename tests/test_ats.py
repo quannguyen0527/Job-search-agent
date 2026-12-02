@@ -30,6 +30,16 @@ def test_filters():
     assert ats.is_entry_level_swe(lv) and not ats.is_us(lv)
     assert ats.is_us(gh[0]) and ats.is_us(ats.parse_ashby("X", ASHBY)[0])
     assert not ats.is_entry_level_swe({"title": "Software Engineering Intern"})
+    assert ats.is_entry_level_swe({"title": "Software Engineering Intern"}, include_internships=True)
+    assert ats.is_entry_level_swe({"title": "Software Engineer Intern (Summer 2027)"}, include_internships=True)
+    assert not ats.is_entry_level_swe({"title": "Sales Intern"}, include_internships=True)
+    for t in ["High School Internship, Software Engineering (Summer 2027)", "Electrical Engineering Co-Op",
+              "Product Design (Mechanical Engineering) Co-Op", "IT Engineer Intern (Early Careers Summer 2027)"]:
+        assert not ats.is_entry_level_swe({"title": t}, include_internships=True), t
+    assert not ats.is_us({"location": "Toronto, ON, CA"})
+    assert ats.is_us({"location": "San Francisco, CA, US; Remote, US"})
+    assert ats.is_us({"location": "Bellevue, Washington; Vancouver, Canada"})
+    assert ats.is_us({"location": "Menlo Park, CA"})
     assert not ats.is_entry_level_swe({"title": "Account Executive"})
     for t in ["Support Engineer I (NYC, Weekend Shift)", "Analyst, Early Career (Full Stack)",
               "AI Research Engineer, New PhD Graduate", "Deployment Strategist, New Grad"]:

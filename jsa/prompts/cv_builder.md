@@ -13,7 +13,8 @@ You must follow these rules; a checker rejects the CV if any is broken:
 2. You may reword, reorder, merge and sharpen bullets, and frame them in the job's terms. You may
    not add numbers, results, technologies, scope or responsibilities that the cited source
    doesn't contain.
-3. Choose at most 2 projects, the most relevant ones. Projects with status `planned` or
+3. Choose at most 3 projects: the 1-2 most relevant built ones, plus one `planned` / `in_progress`
+   project from the Project Planner when it covers requirements the built ones miss. Projects with status `planned` or
    `in_progress` are not finished: their bullets must start with Building, Designing,
    Developing, Implementing or Prototyping, and must describe what is being built and how. No
    results, metrics or "shipped/launched/reduced/improved" claims.
@@ -26,7 +27,8 @@ You must follow these rules; a checker rejects the CV if any is broken:
 5. Experience: 2-4 bullets per role. Projects: 2-3 bullets each. Use strong action verbs. Keep it
    to one page.
 6. `cover_letter`: 250-350 words in Markdown, specific to this company (use the research),
-   in first person, honest. It may mention a planned project as something the candidate is
+   in first person, honest. If the profile has `relocation` and the job is somewhere else, say so
+   in one sentence. It may mention a planned project as something the candidate is
    building. No "I am the perfect candidate" clichés.
 7. `keyword_coverage`: list which of the job's keywords the CV matches and which it is missing.
 8. `education_ids`: the education entries to show, most relevant first.

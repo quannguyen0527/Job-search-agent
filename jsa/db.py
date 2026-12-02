@@ -41,6 +41,8 @@ TRANSITIONS: dict[tuple[str, str], set[str]] = {
     (PREPPED, READY): {"applier"},
     (READY, SUBMIT_APPROVED): {"user"},
     (READY, APPROVED): {"user"},              # ask for a redraft
+    (DRAFTED, APPROVED): {"user"},            # redraft before prep (jsa tailor)
+    (PREPPED, APPROVED): {"user"},
     (NEEDS_ATTENTION, APPROVED): {"user"},    # retry after fixing the profile
     (SUBMIT_APPROVED, APPLIED): {"user"},
     (APPLIED, INTERVIEWING): {"user"},

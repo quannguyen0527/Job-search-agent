@@ -6,7 +6,7 @@ Rules
 3. A project that is not `built` may only be described as work in progress: bullets start
    with an in-progress verb and claim no results or numbers.
 4. Every skill on the Skills line is one you listed as known or used in a built project.
-5. At most 2 projects (you asked for 1-2 big, relevant ones).
+5. At most 3 projects: the most relevant built ones, plus optionally one in-progress project.
 """
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ NUMBER = re.compile(r"\d[\d,.]*\s*(?:%|x\b|k\b|m\b|ms\b|s\b)?", re.I)
 # A claimed metric: "40%", "3x", "10k", "500+", "200 ms", "1,000 users", or any 2+ digit number.
 METRIC = re.compile(r"(?<![A-Za-z])(\d+(\.\d+)?\s*(%|x\b|k\b|\+|ms\b)|\d[\d,]{1,})", re.I)
 MAX_SKILLS_PER_CATEGORY = 6
+MAX_PROJECTS = 3
 SECTION_PREFIX = {"experience": "exp", "projects": "proj", "activities": "act"}
 
 
@@ -40,8 +41,8 @@ def verify(cv: dict[str, Any], profile: dict[str, Any]) -> list[str]:
         if f"edu:{eid}" not in idx:
             problems.append(f"education '{eid}' is not in your profile")
 
-    if len(cv.get("projects", [])) > 2:
-        problems.append(f"{len(cv['projects'])} projects selected; use at most 2")
+    if len(cv.get("projects", [])) > MAX_PROJECTS:
+        problems.append(f"{len(cv['projects'])} projects selected; use at most {MAX_PROJECTS}")
 
     for section, prefix in SECTION_PREFIX.items():
         for entry in cv.get(section, []):

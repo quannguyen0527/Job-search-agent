@@ -11,3 +11,4 @@ From the profile, the job and the final CV, draft:
 - `follow_up_email`: a short, polite follow-up email draft (subject + body) to send about 10 days
   after applying. It is a draft for the candidate to edit and send themselves.
 - `checklist`: what the candidate should check before submitting.
+- Never mention pay, salary expectations, or willingness to work unpaid.

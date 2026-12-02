@@ -64,6 +64,15 @@ INTERVIEW = _obj({
     "schedule": {"type": "array", "items": _obj({"day": {"type": "integer"}, "focus": STR})},
 })
 
+SCORE = _obj({
+    "score": {"type": "integer"},
+    "adjustment_reason": STR,
+    "requirements": {"type": "array", "items": _obj({
+        "requirement": STR, "weight": {"type": "integer"},
+        "met": {"type": "string", "enum": ["full", "partial", "none"]}, "evidence": STR})},
+    "top_fixes": {"type": "array", "items": _obj({"fix": STR, "fixable_now": {"type": "boolean"}})},
+})
+
 APPLIER = _obj({
     "form_answers": {"type": "array", "items": _obj({"question": STR, "answer": STR})},
     "follow_up_email": _obj({"subject": STR, "body": STR}),
