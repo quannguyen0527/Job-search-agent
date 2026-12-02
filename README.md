@@ -123,6 +123,26 @@ including projects you haven't built yet. The system does that without lying on 
   must come from your profile, unbuilt projects can't claim results, and skills must be ones you know.
   If the CV builder breaks a rule twice, the job goes to `needs_attention` with `verify_report.md`.
 
+## Code-only CV checks (no AI)
+
+`jsa check [job] [--rebuild]` runs three checks on each CV, and the CV builder and `jsa tailor`
+run them after every draft and feed the fixes back:
+
+- **ATS keyword score** (`ats_score.md`): posting keywords on the CV (45%), skills you know that the
+  posting wants (25%), contact and sections (15%), one date format (15%). Missing keywords are split
+  into *injectable* (in your profile, safe to add) and *not in profile* (learning plan only).
+- **PDF parse check** (`ats_check.md`): reads `cv.pdf` back with pdfminer, as an ATS would, and checks
+  for readable text, unreadable glyphs, columns, contact details, headings, reading order and how much
+  of the CV comes back out.
+- **Writing check** (`writing.md`): weak openers, em dashes, AI-sounding words, first person, long
+  bullets and repeated openers.
+
+`verify.py` also blocks any bullet that names a tool or acronym that its cited sources and your
+known skills don't contain.
+
+These checks are adapted from [Resume-Matcher](https://github.com/srbhr/Resume-Matcher)
+(Apache License 2.0).
+
 ## Commands
 
 | Command | What it does |
@@ -136,6 +156,7 @@ including projects you haven't built yet. The system does that without lying on 
 | `jsa reject <job>` / `jsa redraft <job>` | Drop a job / send it back to the CV builder |
 | `jsa mark <job> applied\|interviewing\|offer\|closed` | Track what happened |
 | `jsa project list\|start\|done` | Planned portfolio projects |
+| `jsa check [job] [--rebuild]` | Code-only checks: ATS keyword score, PDF parse check, writing check |
 | `jsa skill add <name>` | Add a skill you've learned |
 | `jsa import-h1b <csv>` | Load USCIS H-1B employer data |
 
@@ -168,7 +189,7 @@ pytest
 ```
 
 The tests run offline with canned agent responses. They cover the gate enforcement, the sponsorship rules,
-the honesty checker, the ATS parsers and the full pipeline on the sample posting.
+the honesty checker, the ATS parsers, the code-only CV checks and the full pipeline on the sample posting.
 
 ## Privacy
 

@@ -51,12 +51,25 @@ def _env() -> jinja2.Environment:
     return env
 
 
+_MONTHS = {"jan": "Jan.", "feb": "Feb.", "mar": "Mar.", "apr": "Apr.", "may": "May", "jun": "June",
+           "jul": "July", "aug": "Aug.", "sep": "Sep.", "oct": "Oct.", "nov": "Nov.", "dec": "Dec."}
+_MONTH_RE = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?=\s+(?:19|20)\d{2}\b)", re.I)
+
+
+def one_date_style(text: str) -> str:
+    """Write every month the same way ("April 2026" and "Aug 2024" -> "Apr. 2026", "Aug. 2024").
+
+    Mixed date formats can make an ATS miscount your time in a role.
+    """
+    return _MONTH_RE.sub(lambda m: _MONTHS[m.group(1).lower()], text)
+
+
 def _dates(item: dict[str, Any]) -> str:
     if item.get("dates"):
-        return str(item["dates"])
+        return one_date_style(str(item["dates"]))
     start, end = item.get("start"), item.get("end")
     if start or end:
-        return f"{start or ''} -- {end or 'Present'}".strip()
+        return one_date_style(f"{start or ''} -- {end or 'Present'}".strip())
     return ""
 
 
@@ -183,6 +196,7 @@ h1 { font-size: 24pt; font-variant: small-caps; font-weight: bold; text-align: c
 h2 { font-size: 12.5pt; font-variant: small-caps; font-weight: normal; border-bottom: 0.6pt solid #000;
      margin: 9pt 0 4pt; padding-bottom: 1pt; }
 .row { display: flex; justify-content: space-between; }
+.row > span:last-child { white-space: nowrap; padding-left: 8pt; }
 .entry { margin: 0 0 4pt 0.15in; }
 .sub { font-style: italic; font-size: 9.5pt; }
 ul { margin: 1pt 0 3pt 0.15in; padding-left: 0.18in; }
@@ -207,14 +221,17 @@ def render_html(ctx: dict[str, Any]) -> str:
         for e in ctx["education"]:
             gpa = f", GPA: {_h(e['gpa'])}" if e.get("gpa") else ""
             cw = [f"<b>Relevant Coursework:</b> {_h(', '.join(e['coursework']))}"] if e.get("coursework") else []
-            out.append(f"<div class='entry'><div class='row'><b>{_h(e['school'])}</b><span>{_h(e['location'])}</span></div>"
-                       f"<div class='row sub'><span>{_h(e['degree'])}{gpa}</span><span>{_h(e['dates'])}</span></div>"
+            # One right-aligned item per entry (dates on the first line). Two stacked right-aligned
+            # lines become their own text block, which ATS extractors read after the next section.
+            out.append(f"<div class='entry'><div class='row'><span><b>{_h(e['school'])}</b> | "
+                       f"<i>{_h(e['degree'])}{gpa}</i></span><span>{_h(e['dates'])}</span></div>"
                        + ("<ul>" + "".join(f"<li>{c}</li>" for c in cw) + "</ul>" if cw else "") + "</div>")
     if ctx["experience"]:
         out.append("<h2>Experience</h2>")
         for x in ctx["experience"]:
+            loc = f", {_h(x['location'])}" if x.get("location") else ""
             out.append(f"<div class='entry'><div class='row'><b>{_h(x['title'])}</b><span>{_h(x['dates'])}</span></div>"
-                       f"<div class='row sub'><span>{_h(x['company'])}</span><span>{_h(x['location'])}</span></div>"
+                       f"<div class='sub'>{_h(x['company'])}{loc}</div>"
                        f"{bullets(x['bullets'])}</div>")
     if ctx["projects"]:
         out.append("<h2>Projects</h2>")

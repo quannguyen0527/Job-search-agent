@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .. import db, llm, render, schemas, verify
+from .. import ats_score, db, llm, quality, render, schemas, verify, writing
 from .. import profile as prof
 from . import posting_block, read_json, write_json
 
@@ -97,11 +97,13 @@ def run(job_id: str, feedback: list[str] | None = None, replan: bool = False) ->
     project_ids = existing if existing and not replan else plan_projects(job, out, profile)
     profile = prof.load()  # planner projects are now in the source index
 
+    req = read_json(out / "requirements.json") if (out / "requirements.json").exists() else {}
     cv = write_cv(job, out, profile, feedback=feedback)
     problems = verify.verify(cv, profile)
-    if problems:
+    style = writing.hard_problems(writing.check(cv, ats_score.jd_keywords(req)))
+    if problems or style:  # one retry; style problems alone never block the CV
         write_json(out / "cv_rejected_draft.json", cv)
-        cv = write_cv(job, out, profile, feedback=(feedback or []) + problems)
+        cv = write_cv(job, out, profile, feedback=(feedback or []) + problems + style)
         problems = verify.verify(cv, profile)
     write_json(out / "cv.json", cv)
     report = ["# Honesty check", ""] + ([f"- FAIL: {p}" for p in problems] or ["- PASS: every claim traces to your profile"])
@@ -117,5 +119,6 @@ def run(job_id: str, feedback: list[str] | None = None, replan: bool = False) ->
     render.build_pdf(tex, ctx)
     (out / "cover_letter.md").write_text(cv["cover_letter"].strip() + "\n", encoding="utf-8")
     (out / "learning_plan.md").write_text(learning_md(job, cv, project_ids), encoding="utf-8")
-    db.advance(job["id"], db.DRAFTED, "cv_builder", f"keyword coverage {coverage_score(cv)}%")
+    checks = quality.run(job["id"], profile)
+    db.advance(job["id"], db.DRAFTED, "cv_builder", quality.summary(checks))
     return db.DRAFTED

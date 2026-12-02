@@ -7,6 +7,8 @@ Rules
    with an in-progress verb and claim no results or numbers.
 4. Every skill on the Skills line is one you listed as known or used in a built project.
 5. At most 3 projects: the most relevant built ones, plus optionally one in-progress project.
+6. A bullet names no tool, acronym or proper name that its cited sources and your known skills
+   don't contain (so a redraft can't slip in a new technology). See writing.added_terms.
 """
 from __future__ import annotations
 
@@ -15,6 +17,7 @@ from typing import Any
 
 from . import profile as prof
 from .render import strip_bold as prof_strip_bold
+from .writing import added_terms
 
 IN_PROGRESS_VERBS = ("Building", "Designing", "Developing", "Implementing", "Prototyping", "Planning")
 RESULT_WORDS = re.compile(
@@ -70,6 +73,9 @@ def verify(cv: dict[str, Any], profile: dict[str, Any]) -> list[str]:
                 extra = _numbers(text) - _numbers(src_text)
                 if extra and not unbuilt:
                     problems.append(f"numbers {sorted(extra)} are not in your profile: '{short}'")
+                new_terms = added_terms(text, src_text, known)
+                if new_terms:
+                    problems.append(f"names {new_terms}, which the cited sources and your skills don't mention: '{short}'")
                 if unbuilt:
                     if not text.startswith(IN_PROGRESS_VERBS):
                         problems.append(

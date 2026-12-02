@@ -1,6 +1,7 @@
 """Command line: `jsa --help`."""
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 from typing import Optional
 
@@ -10,6 +11,9 @@ from rich.table import Table
 
 from . import config, db, pipeline
 from . import profile as prof
+
+SNAPSHOT_FILES = ("cv.json", "cv.md", "cv.tex", "cv.pdf", "cover_letter.md", "score.md", "score.json",
+                  "quality.json", "ats_score.md", "ats_check.md", "writing.md")
 
 app = typer.Typer(help="Job search agents: Finder -> Researcher -> CV builder -> Interview prep -> Applier. "
                        "Nothing is ever submitted or sent for you.", no_args_is_help=True)
@@ -202,11 +206,15 @@ def tailor(job: str, target: int = typer.Option(90, help="Stop once the match sc
     best: tuple[int, Path] | None = None
     feedback: list[str] | None = None
 
+    from . import quality
+
     def feedback_from(res: dict) -> list[str]:
         weak = [f"{q['requirement']} (currently {q['met']})" for q in res["requirements"] if q["met"] != "full"]
+        checks = quality.load(j["id"])
         return ([f["fix"] for f in res["top_fixes"] if f["fixable_now"]]
                 + ["Requirements the scorer marked unmet; cover them wherever the profile supports it: "
-                   + "; ".join(weak)])
+                   + "; ".join(weak)]
+                + (quality.feedback(checks) if checks else []))
 
     if (out / "score.json").exists():  # continue from the last scored draft
         import json
@@ -216,7 +224,7 @@ def tailor(job: str, target: int = typer.Option(90, help="Stop once the match sc
         if keep.exists():
             shutil.rmtree(keep)
         keep.mkdir()
-        for name in ("cv.json", "cv.md", "cv.tex", "cv.pdf", "cover_letter.md", "score.md", "score.json"):
+        for name in SNAPSHOT_FILES:
             if (out / name).exists():
                 shutil.copy2(out / name, keep / name)
         if not fresh:
@@ -230,12 +238,13 @@ def tailor(job: str, target: int = typer.Option(90, help="Stop once the match sc
             console.print(f"[red]Round {i}: CV failed the honesty check; see verify_report.md[/red]")
             break
         res = scorer.run(j["id"])
-        console.print(f"Round {i}: [bold]{res['score']}/100[/bold]")
+        checks = quality.load(j["id"])
+        console.print(f"Round {i}: [bold]{res['score']}/100[/bold]" + (f" ({quality.summary(checks)})" if checks else ""))
         snap = out / f"round{i}"
         if snap.exists():
             shutil.rmtree(snap)
         snap.mkdir()
-        for name in ("cv.json", "cv.md", "cv.tex", "cv.pdf", "cover_letter.md", "score.md", "score.json"):
+        for name in SNAPSHOT_FILES:
             if (out / name).exists():
                 shutil.copy2(out / name, snap / name)
         if best is None or res["score"] > best[0]:
@@ -249,6 +258,41 @@ def tailor(job: str, target: int = typer.Option(90, help="Stop once the match sc
         db.update_job(j["id"], fit_score=best[0])
         console.print(f"Kept the best draft: [bold]{best[0]}/100[/bold] ({best[1].name})")
         pipeline.run_job(j["id"], log=lambda m: console.print(m))
+
+
+@app.command()
+def check(job: str = typer.Argument(None, help="Job id (prefix ok); omit to check every CV ready for review"),
+          rebuild: bool = typer.Option(False, help="Re-render cv.tex/cv.md/cv.pdf from cv.json first")) -> None:
+    """Code-only CV checks (no AI): ATS keyword score, PDF parse check, writing check.
+
+    Writes ats_score.md, ats_check.md and writing.md into the job folder.
+    """
+    from . import quality, render
+    from . import profile as prof
+    from .agents import read_json
+    profile = prof.load()
+    jobs = [db.get_job(job)] if job else db.list_jobs(db.READY)
+    table = Table("Job", "AI score", "ATS keywords", "PDF parse", "Writing", "Injectable keywords")
+    for j in jobs:
+        out = db.job_dir(j["id"])
+        if not (out / "cv.json").exists():
+            continue
+        if rebuild:
+            ctx = render.build_context(read_json(out / "cv.json"), profile, j)
+            tex = out / "cv.tex"
+            tex.write_text(render.render_tex(ctx), encoding="utf-8")
+            (out / "cv.md").write_text(render.render_md(ctx), encoding="utf-8")
+            render.build_pdf(tex, ctx)
+            app_dir = out / "application"
+            if app_dir.exists():
+                for name in ("cv.pdf", "cv.md", "cv.tex"):
+                    if (out / name).exists():
+                        shutil.copy2(out / name, app_dir / name)
+        r = quality.run(j["id"], profile)
+        table.add_row(f"{j['company']}: {j['title'][:38]}", str(int(j["fit_score"] or 0)),
+                      str(r["ats_score"]["score"]), str(r["parse"]["score"] if r["parse"] else "n/a"),
+                      str(r["writing"]["score"]), ", ".join(r["ats_score"]["injectable"][:5]))
+    console.print(table)
 
 
 @app.command()

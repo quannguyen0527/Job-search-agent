@@ -1,0 +1,146 @@
+"""ATS match score computed by plain code (no LLM), so the same CV always gets the same number.
+
+Sub-scores (weights; a component that can't be scored is dropped and its weight shared out):
+  keyword_match         45%  posting keywords (requirements.json) found on the CV
+  skills_coverage       25%  posting keywords you already know (profile) that the CV shows
+  section_completeness  15%  email + phone, and Education / Projects-or-Experience / Skills sections
+  date_consistency      15%  share of dates written in one format
+
+Missing keywords are split into
+  injectable      on your profile but not on this CV: safe to add
+  non_injectable  nowhere in your profile: learning plan, never on the CV
+
+Jake's template has no headline/summary, so Resume-Matcher's "title match" isn't scored here.
+Formulas adapted from Resume-Matcher `services/ats.py`
+(https://github.com/srbhr/Resume-Matcher, Apache License 2.0).
+"""
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from . import profile as prof
+from .render import strip_bold
+
+WEIGHTS = {"keyword_match": 0.45, "skills_coverage": 0.25, "section_completeness": 0.15, "date_consistency": 0.15}
+
+_YEAR = r"(?:19|20)\d{2}"
+_MONTH = (r"(?i:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?"
+          r"|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)")
+DATE_RE = re.compile(
+    rf"(?P<iso>\b{_YEAR}[-/]\d{{1,2}}\b)"
+    rf"|(?P<numeric>\b\d{{1,2}}[/.-]{_YEAR}\b)"
+    rf"|(?P<month_abbrev>\b{_MONTH}\.\s+{_YEAR}\b)"
+    rf"|(?P<month_name>\b{_MONTH},?\s+{_YEAR}\b)"
+    rf"|(?P<season>\b(?i:fall|spring|summer|winter)\s+{_YEAR}\b)"
+    rf"|(?P<year>\b{_YEAR}\b)"
+)
+# Spelled-out short months ("May", "June", "July") are the same style as "Aug."
+_FULL_SHORT_MONTHS = {"may", "june", "july"}
+
+
+def keyword_in_text(keyword: str, text: str) -> bool:
+    """Whole-term, case-insensitive match: 'java' doesn't match 'javascript', 'C' doesn't match 'C++'."""
+    kw = keyword.strip().lower()
+    if not kw:
+        return False
+    return re.search(rf"(?<![\w+#]){re.escape(kw)}(?![\w+#])", text.lower()) is not None
+
+
+def jd_keywords(req: dict[str, Any]) -> list[str]:
+    """Posting keywords in the order the Researcher listed them, without duplicates."""
+    seen, out = set(), []
+    for k in req.get("keywords") or []:
+        if isinstance(k, str) and k.strip() and k.strip().lower() not in seen:
+            seen.add(k.strip().lower())
+            out.append(k.strip())
+    return out
+
+
+def profile_text(profile: dict[str, Any]) -> str:
+    return strip_bold(prof.summary_for_prompt(profile))
+
+
+def skills_line(cv_md: str) -> str:
+    m = re.search(r"^## Technical Skills\s*$(.*?)(?=^## |\Z)", cv_md, re.M | re.S)
+    return strip_bold(m.group(1)) if m else ""
+
+
+def date_consistency(cv_md: str) -> float | None:
+    counts: dict[str, int] = {}
+    for m in re.finditer(r"\(([^()]*\b(?:19|20)\d{2}[^()]*)\)", cv_md):  # entry date ranges
+        for d in DATE_RE.finditer(m.group(1)):
+            style = d.lastgroup or ""
+            if style == "season":  # "Fall 2024" is a term, not a date range
+                continue
+            if style == "month_name" and d.group(0).split()[0].lower() in _FULL_SHORT_MONTHS:
+                style = "month_abbrev"
+            counts[style] = counts.get(style, 0) + 1
+    total = sum(counts.values())
+    return round(max(counts.values()) / total * 100, 1) if total >= 2 else None
+
+
+def section_completeness(cv_md: str) -> float:
+    heads = [h.lower() for h in re.findall(r"^## (.+)$", cv_md, re.M)]
+    head = cv_md.split("## ", 1)[0]
+    checks = [
+        bool(re.search(r"[\w.+-]+@[\w-]+\.\w+", head)),
+        bool(re.search(r"\d{3}\D{0,2}\d{3}\D?\d{4}", head)),
+        any(h.startswith("education") for h in heads),
+        any(h.startswith(("experience", "projects")) for h in heads),
+        any("skills" in h for h in heads),
+    ]
+    return round(sum(checks) / len(checks) * 100, 1)
+
+
+def compute(cv_md: str, req: dict[str, Any], profile: dict[str, Any]) -> dict[str, Any]:
+    text = strip_bold(cv_md)
+    keywords = jd_keywords(req)
+    ptext = profile_text(profile)
+    known = prof.known_skills(profile)
+
+    matched = [k for k in keywords if keyword_in_text(k, text)]
+    missing = [k for k in keywords if k not in matched]
+    injectable = [k for k in missing if keyword_in_text(k, ptext)]
+    non_injectable = [k for k in missing if k not in injectable]
+
+    # Keywords that are skills you know: are they on this CV?
+    skill_kws = [k for k in keywords if k.lower() in known]
+    skills = skills_line(cv_md)
+    shown = [k for k in skill_kws if keyword_in_text(k, skills) or keyword_in_text(k, text)]
+
+    sub: dict[str, float | None] = {
+        "keyword_match": round(len(matched) / len(keywords) * 100, 1) if keywords else None,
+        "skills_coverage": round(len(shown) / len(skill_kws) * 100, 1) if skill_kws else None,
+        "section_completeness": section_completeness(cv_md),
+        "date_consistency": date_consistency(cv_md),
+    }
+    scored = {k: v for k, v in sub.items() if v is not None}
+    weight = sum(WEIGHTS[k] for k in scored)
+    overall = sum(v * WEIGHTS[k] for k, v in scored.items()) / weight if weight else 0.0
+
+    tips = []
+    if injectable:
+        tips.append("On your profile but not on this CV, add where true: " + ", ".join(injectable[:8]) + ".")
+    if non_injectable:
+        tips.append("Not in your profile (learning plan only, never on the CV): " + ", ".join(non_injectable[:8]) + ".")
+    if sub["date_consistency"] is not None and sub["date_consistency"] < 100:
+        tips.append('Write every date in one format (e.g. "Aug. 2024 -- Dec. 2026").')
+    if sub["section_completeness"] < 100:
+        tips.append("Show email and phone, plus Education, Projects/Experience and Skills sections.")
+    return {"score": round(overall), "sub_scores": sub, "matched": matched, "injectable": injectable,
+            "non_injectable": non_injectable, "tips": tips}
+
+
+def to_markdown(job: dict[str, Any], r: dict[str, Any]) -> str:
+    s = r["sub_scores"]
+    fmt = lambda v: "n/a" if v is None else f"{v:g}"  # noqa: E731
+    lines = [f"# ATS keyword score: {r['score']}/100 ({job['title']} @ {job['company']})", "",
+             "Computed by code from requirements.json, no AI, so it doesn't change between runs.", "",
+             "| Part | Weight | Score |", "|---|---|---|"]
+    lines += [f"| {k.replace('_', ' ')} | {int(WEIGHTS[k] * 100)}% | {fmt(s[k])} |" for k in WEIGHTS]
+    lines += ["", f"- **Matched ({len(r['matched'])}):** {', '.join(r['matched']) or 'none'}",
+              f"- **Injectable ({len(r['injectable'])}):** {', '.join(r['injectable']) or 'none'}",
+              f"- **Not in profile ({len(r['non_injectable'])}):** {', '.join(r['non_injectable']) or 'none'}",
+              "", "## Tips"] + [f"- {t}" for t in r["tips"] or ["Nothing to fix."]]
+    return "\n".join(lines) + "\n"

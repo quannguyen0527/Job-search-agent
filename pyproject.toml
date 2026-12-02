@@ -10,6 +10,7 @@ dependencies = [
   "pyyaml>=6",
   "typer>=0.12",
   "rich>=13",
+  "pdfminer.six>=20250506",
 ]
 
 [project.optional-dependencies]
