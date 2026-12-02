@@ -94,3 +94,17 @@ companies:
   - {name: Hex, ats: ashby, slug: hex}
   - {name: Runway, ats: ashby, slug: runway}
   - {name: Cognition, ats: ashby, slug: cognition}
+
+# Companies' own career sites (no Greenhouse/Lever/Ashby). Read only where robots.txt allows,
+# checked on every run; a site whose rules can't be read is skipped. Google and Netflix
+# disallow automated access, so they aren't here: add their jobs with `jsa add <url>`.
+career_sites:
+  - {name: Amazon, type: amazon}
+  - {name: Salesforce, type: workday, host: salesforce.wd12.myworkdayjobs.com, tenant: salesforce, site: External_Career_Site}
+  - {name: Capital One, type: workday, host: capitalone.wd12.myworkdayjobs.com, tenant: capitalone, site: Capital_One}
+  # Rules couldn't be read on 2026-12-02 (server rate-limited); skipped until they can be.
+  - {name: Adobe, type: workday, host: adobe.wd5.myworkdayjobs.com, tenant: adobe, site: external_university}
+  - {name: PayPal, type: workday, host: paypal.wd1.myworkdayjobs.com, tenant: paypal, site: jobs}
+  - {name: Intuit, type: workday, host: intuit.wd5.myworkdayjobs.com, tenant: intuit, site: Intuit}
+  - {name: Cisco, type: workday, host: cisco.wd5.myworkdayjobs.com, tenant: cisco, site: Cisco_Careers}
+  - {name: Walmart, type: workday, host: walmart.wd5.myworkdayjobs.com, tenant: walmart, site: WalmartExternal}

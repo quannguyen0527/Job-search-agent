@@ -97,6 +97,15 @@ a **targeted subset** for one job description. It keeps only the matching skills
 category, using the posting's wording), the most relevant bullets and the 1-2 best projects, so the
 CV isn't a keyword dump. List everything you know in `jsa intake`, and each CV picks from it.
 
+## Companies' own career sites
+
+Big employers that don't use Greenhouse/Lever/Ashby are read from their own career sites, listed
+under `career_sites:` in `data/company_boards.yaml`: Amazon (amazon.jobs) and Workday sites
+(Salesforce, Capital One, and others). These have no official API. The Finder reads only the JSON
+their own pages load, checks `robots.txt` on every run, waits between requests, and backs off on
+"429 Too Many Requests". A site whose rules forbid it, or can't be read, is skipped. Google and
+Netflix forbid it, so add their jobs with `jsa add <url>`.
+
 ## The honesty rules (how "99% match" works)
 
 You asked for one CV per job, built around 1-2 big projects that match it as closely as possible,

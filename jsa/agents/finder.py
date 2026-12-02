@@ -7,7 +7,7 @@ import yaml
 
 from .. import config, db, llm, schemas
 from .. import profile as prof
-from ..sources import ats, h1b, sponsorship
+from ..sources import ats, careers, h1b, sponsorship
 from . import posting_block, write_json
 
 SPEC = llm.AgentSpec(name="finder", system=llm.load_prompt("finder"), schema=schemas.FINDER, max_turns=2)
@@ -29,19 +29,31 @@ def load_companies() -> list[dict[str, Any]]:
     return ranked
 
 
+def load_career_sites() -> list[dict[str, Any]]:
+    data = yaml.safe_load(config.boards_path().read_text(encoding="utf-8")) or {}
+    return [dict(s) for s in data.get("career_sites", []) or []]
+
+
 def discover(n_companies: int | None = None, limit_per_company: int = 5, dry_run: bool = False,
-             only: list[str] | None = None) -> dict[str, Any]:
+             only: list[str] | None = None, career_sites: bool = True) -> dict[str, Any]:
     companies = load_companies()
+    sites = load_career_sites() if career_sites else []
     if only:
         wanted = {o.lower() for o in only}
         companies = [c for c in companies if c["name"].lower() in wanted or c["slug"] in wanted]
+        sites = [s for s in sites if s["name"].lower() in wanted]
     if n_companies:
         companies = companies[:n_companies]
     try:
         prefs = prof.load().get("job_preferences") or {}
     except prof.ProfileMissing:
         prefs = {}
-    postings, errors = ats.search(companies, limit_per_company, bool(prefs.get("include_internships")))
+    interns = bool(prefs.get("include_internships"))
+    postings, errors = ats.search(companies, limit_per_company, interns)
+    if sites:  # companies' own career sites (Amazon, Workday companies, ...)
+        more, more_errors = careers.search(sites, interns, limit_per_company)
+        postings += more
+        errors += more_errors
     kept, dropped, added = [], [], []
     for p in postings:
         label, evidence = sponsorship.classify(p["description"])
@@ -54,7 +66,7 @@ def discover(n_companies: int | None = None, limit_per_company: int = 5, dry_run
             jid, created = db.add_job(p)
             if created:
                 added.append(jid)
-    return {"companies": [c["name"] for c in companies], "kept": kept, "dropped": dropped,
+    return {"companies": [c["name"] for c in companies] + [s["name"] for s in sites], "kept": kept, "dropped": dropped,
             "added": added, "errors": errors}
 
 
