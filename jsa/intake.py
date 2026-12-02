@@ -96,7 +96,9 @@ def run(existing: dict[str, Any] | None = None) -> dict[str, Any]:
                          "dates": ask("Dates (e.g. Jan. 2025 -- Mar. 2025)"), "bullets": ask_bullets()})
     p["projects"] = projects
 
-    console.rule("Technical skills (only ones you can discuss in an interview)")
+    console.rule("Technical skills: list everything you know")
+    console.print("This is your full pool, not your CV. Each CV picks only the few that match that\n"
+                  "job's description (at most 6 per category), so list them all here.")
     known = (p.get("skills") or {}).get("known") or {}
     p["skills"] = {"known": {
         "languages": ask_list("Languages") or known.get("languages", []),

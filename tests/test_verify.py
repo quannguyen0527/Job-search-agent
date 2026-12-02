@@ -34,6 +34,15 @@ def test_unknown_skill_fails():
     assert any("Kubernetes" in p for p in check(cv))
 
 
+def test_skills_line_is_capped():
+    p = prof.load()
+    p["skills"]["known"]["tools"] = [f"Tool{i}" for i in range(10)]
+    prof.save(p)
+    cv = copy.deepcopy(GOOD)
+    cv["skills"]["tools"] = [f"Tool{i}" for i in range(8)]
+    assert any("most relevant" in x for x in check(cv))
+
+
 def test_missing_or_unknown_source_fails():
     cv = copy.deepcopy(GOOD)
     cv["experience"][0]["bullets"].append({"text": "Led a team", "sources": []})

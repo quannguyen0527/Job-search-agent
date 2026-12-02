@@ -18,7 +18,11 @@ You must follow these rules; a checker rejects the CV if any is broken:
    Developing, Implementing or Prototyping, and must describe what is being built and how. No
    results, metrics or "shipped/launched/reduced/improved" claims.
 4. The Skills line may only contain skills from `skills.known` or the tech of `built` projects.
-   Skills the job wants that the candidate doesn't have go in `learning_plan`, never on the CV.
+   The profile is the candidate's full skill pool; the CV is a targeted subset. List only skills
+   this job asks for or that directly support its stack, ordered by importance to the posting and
+   written the way the posting writes them. At most 6 per category. Don't pad with unrelated
+   skills. Skills the job wants that aren't in the profile go in `learning_plan`, never on the CV.
+   The same applies to bullets: keep the ones that match this job and drop the rest.
 5. Experience: 2-4 bullets per role. Projects: 2-3 bullets each. Use strong action verbs. Keep it
    to one page.
 6. `cover_letter`: 250-350 words in Markdown, specific to this company (use the research),

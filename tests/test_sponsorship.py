@@ -13,6 +13,10 @@ from jsa.sources.sponsorship import NO_SPONSORSHIP, SPONSORS, UNCLEAR, classify
     "Sponsorship is not available.",
     "No visa sponsorship.",
     "Company cannot sponsor work visas.",
+    "- Active Full Scope Poly Level clearance",
+    "Candidates must be able to obtain and maintain a Secret clearance.",
+    "TS/SCI required.",
+    "Must be a U.S. person as defined by ITAR.",
 ])
 def test_negative(text):
     assert classify(text)[0] == NO_SPONSORSHIP
@@ -30,4 +34,6 @@ def test_positive(text):
 
 def test_unclear_and_negative_wins():
     assert classify("Great benefits and a fun team.")[0] == UNCLEAR
+    # standard EEO boilerplate mentions citizenship but isn't a requirement
+    assert classify("We don't discriminate on race, color, national origin, age, citizenship, or Veteran status.")[0] == UNCLEAR
     assert classify("Visa sponsorship is available for some roles, but we will not sponsor for this one.")[0] == NO_SPONSORSHIP

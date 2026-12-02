@@ -90,6 +90,13 @@ How it works:
    sponsorship", "must be a U.S. citizen", "security clearance" and so on. The Finder's model labels the
    rest `sponsors` or `unclear` and scores fit. `unclear` jobs are kept and flagged, so check them.
 
+## One targeted CV per job
+
+`data/profile.yaml` is your **full pool**: every skill, role, project and story you have. Each CV is
+a **targeted subset** for one job description. It keeps only the matching skills (at most 6 per
+category, using the posting's wording), the most relevant bullets and the 1-2 best projects, so the
+CV isn't a keyword dump. List everything you know in `jsa intake`, and each CV picks from it.
+
 ## The honesty rules (how "99% match" works)
 
 You asked for one CV per job, built around 1-2 big projects that match it as closely as possible,

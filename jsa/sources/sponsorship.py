@@ -18,6 +18,10 @@ NEGATIVE = [
     r"must\s+be\s+(a\s+)?u\.?s\.?\s+citizen",
     r"(active|current)\s+(secret|top secret|ts/sci)\s+(security\s+)?clearance",
     r"(require|requires|requiring)\s+(an?\s+)?(active\s+)?security\s+clearance",
+    r"\b(ts/sci|top secret|full[- ]scope poly|polygraph)\b",
+    r"(active|current|obtain|maintain|hold)\s+(an?\s+)?[\w /-]{0,30}\bclearance",
+    r"must\s+be\s+(a\s+)?u\.?s\.?\s+person",
+    r"u\.?s\.?\s+citizenship\s+(is\s+)?required",
 ]
 POSITIVE = [
     r"(visa|h-?1b|immigration)\s+sponsorship\s+(is\s+)?(available|offered|provided)",

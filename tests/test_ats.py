@@ -31,6 +31,12 @@ def test_filters():
     assert ats.is_us(gh[0]) and ats.is_us(ats.parse_ashby("X", ASHBY)[0])
     assert not ats.is_entry_level_swe({"title": "Software Engineering Intern"})
     assert not ats.is_entry_level_swe({"title": "Account Executive"})
+    for t in ["Support Engineer I (NYC, Weekend Shift)", "Analyst, Early Career (Full Stack)",
+              "AI Research Engineer, New PhD Graduate", "Deployment Strategist, New Grad"]:
+        assert not ats.is_entry_level_swe({"title": t}), t
+    for t in ["Software Engineer I, Backend (Streaming Infra)", "[2027] Software Engineer, Early Career",
+              "Forward Deployed Software Engineer, New Grad - Commercial", "Software Engineer, New Grad (Dec 2026)"]:
+        assert ats.is_entry_level_swe({"title": t}), t
 
 
 def test_url_patterns_match():

@@ -23,7 +23,8 @@ RESULT_WORDS = re.compile(
 NUMBER = re.compile(r"\d[\d,.]*\s*(?:%|x\b|k\b|m\b|ms\b|s\b)?", re.I)
 # A claimed metric: "40%", "3x", "10k", "500+", "200 ms", "1,000 users", or any 2+ digit number.
 METRIC = re.compile(r"(?<![A-Za-z])(\d+(\.\d+)?\s*(%|x\b|k\b|\+|ms\b)|\d[\d,]{1,})", re.I)
-SECTION_PREFIX ={"experience": "exp", "projects": "proj", "activities": "act"}
+MAX_SKILLS_PER_CATEGORY = 6
+SECTION_PREFIX = {"experience": "exp", "projects": "proj", "activities": "act"}
 
 
 def _numbers(text: str) -> set[str]:
@@ -77,6 +78,8 @@ def verify(cv: dict[str, Any], profile: dict[str, Any]) -> list[str]:
                             f"project '{item['name']}' is not built yet; bullet claims results/numbers: '{short}'")
 
     for cat, items in (cv.get("skills") or {}).items():
+        if len(items) > MAX_SKILLS_PER_CATEGORY:
+            problems.append(f"{len(items)} {cat} listed; keep the {MAX_SKILLS_PER_CATEGORY} most relevant to this job")
         for s in items:
             if s.lower() not in known:
                 problems.append(f"skill '{s}' ({cat}) is not one you know yet; it belongs in the learning plan")

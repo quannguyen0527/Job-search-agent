@@ -28,7 +28,10 @@ ROLE_RE = re.compile(r"\b(software|swe|backend|back-end|frontend|front-end|full[
 JUNIOR_RE = re.compile(r"\b(new grad|new graduate|graduate|entry[- ]level|junior|early career|university|"
                        r"associate|engineer i\b|swe i\b|level i\b|l3\b|ic1\b|ic2\b|202[5-9])", re.I)
 SENIOR_RE = re.compile(r"\b(senior|sr\.?|staff|principal|lead|manager|director|head of|architect|"
-                       r"intern|internship|co-?op|ii\b|iii\b|iv\b|l5|l6)\b", re.I)
+                       r"intern|internship|co-?op|ii\b|iii\b|iv\b|l5|l6|"
+                       # not software engineering roles
+                       r"support|analyst|phd|research scientist|strategist|recruit\w*|sales|account|"
+                       r"solutions|customer|technician|designer|product manager)\b", re.I)
 US_STATES = ["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware",
              "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky",
              "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri",
