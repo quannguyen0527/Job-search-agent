@@ -187,7 +187,8 @@ def score(job: str) -> None:
 
 @app.command()
 def tailor(job: str, target: int = typer.Option(90, help="Stop once the match score reaches this"),
-           rounds: int = typer.Option(3, help="Max redraft rounds")) -> None:
+           rounds: int = typer.Option(3, help="Max redraft rounds"),
+           fresh: bool = typer.Option(False, help="Learn from the last score but keep only new drafts")) -> None:
     """Redraft a job's CV in a loop (draft -> score -> fix) and keep the best-scoring version.
 
     Running this is your approval to (re)write the CV for this job. Every draft still has to
@@ -218,8 +219,9 @@ def tailor(job: str, target: int = typer.Option(90, help="Stop once the match sc
         for name in ("cv.json", "cv.md", "cv.tex", "cv.pdf", "cover_letter.md", "score.md", "score.json"):
             if (out / name).exists():
                 shutil.copy2(out / name, keep / name)
-        best = (prev["score"], keep)
-        console.print(f"Starting from the last draft: {prev['score']}/100")
+        if not fresh:
+            best = (prev["score"], keep)
+        console.print(f"Starting from the last draft: {prev['score']}/100" + (" (fresh: new drafts only)" if fresh else ""))
     for i in range(1, rounds + 1):
         if db.get_job(j["id"])["status"] != db.APPROVED:
             db.advance(j["id"], db.APPROVED, "user", f"tailor round {i}")
