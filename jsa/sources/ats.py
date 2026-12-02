@@ -32,7 +32,9 @@ SENIOR_RE = re.compile(r"\b(senior|sr\.?|staff|principal|lead|manager|director|h
                        # not software engineering roles
                        r"support|analyst|phd|research scientist|strategist|recruit\w*|sales|account|"
                        r"solutions|customer|technician|designer|product manager|product design|"
-                       r"high school|electrical|mechanical|hardware|it engineer)\b", re.I)
+                       r"high school|electrical|mechanical|hardware|it engineer|"
+                       # government / defense work usually needs US citizenship or a clearance
+                       r"us government|u\.s\. government|government|federal|defense|intel|cleared)\b", re.I)
 NON_US_RE = re.compile(r"\b(toronto|vancouver|montreal|ontario|canada|london|dublin|france|paris|berlin|"
                        r"amsterdam|bangalore|bengaluru|india|singapore|tokyo|sydney|mexico|brazil|"
                        r"taiwan|denmark|aarhus|poland|israel|uk|united kingdom|germany)\b", re.I)

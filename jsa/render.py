@@ -25,6 +25,19 @@ def tex_escape(value: Any) -> str:
     return _TEX_RE.sub(lambda m: _TEX_SPECIAL[m.group(0)], "" if value is None else str(value))
 
 
+BOLD_RE = re.compile(r"\*\*(.+?)\*\*")
+
+
+def strip_bold(text: str) -> str:
+    return BOLD_RE.sub(lambda m: m.group(1), text or "")
+
+
+def tex_bold(value: Any) -> str:
+    """Escape for LaTeX, turning **keyword** into a bold LaTeX keyword."""
+    parts = BOLD_RE.split("" if value is None else str(value))
+    return "".join(chr(92) + "textbf{" + tex_escape(p) + "}" if i % 2 else tex_escape(p) for i, p in enumerate(parts))
+
+
 def _env() -> jinja2.Environment:
     env = jinja2.Environment(
         loader=jinja2.FileSystemLoader(str(config.PACKAGE_DIR / "templates")),
@@ -34,6 +47,7 @@ def _env() -> jinja2.Environment:
         trim_blocks=True, lstrip_blocks=True, autoescape=False, undefined=jinja2.StrictUndefined,
     )
     env.filters["tex"] = tex_escape
+    env.filters["texb"] = tex_bold
     return env
 
 
@@ -148,6 +162,12 @@ def render_md(ctx: dict[str, Any]) -> str:
     return "\n".join(out).rstrip() + "\n"
 
 
+def _hb(value: Any) -> str:
+    """HTML-escape, turning **keyword** into <b>keyword</b>."""
+    parts = BOLD_RE.split("" if value is None else str(value))
+    return "".join(f"<b>{_h(p)}</b>" if i % 2 else _h(p) for i, p in enumerate(parts))
+
+
 def _h(value: Any) -> str:
     # LaTeX "--" is an en dash; print it as one in HTML too
     return html.escape("" if value is None else str(value)).replace(" -- ", " – ")
@@ -180,7 +200,7 @@ def render_html(ctx: dict[str, Any]) -> str:
            f"<h1>{_h(ctx['name'])}</h1><div class='contact'>{contact}</div>"]
 
     def bullets(items: list[str]) -> str:
-        return ("<ul>" + "".join(f"<li>{_h(b)}</li>" for b in items) + "</ul>") if items else ""
+        return ("<ul>" + "".join(f"<li>{_hb(b)}</li>" for b in items) + "</ul>") if items else ""
 
     if ctx["education"]:
         out.append("<h2>Education</h2>")

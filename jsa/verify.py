@@ -14,6 +14,7 @@ import re
 from typing import Any
 
 from . import profile as prof
+from .render import strip_bold as prof_strip_bold
 
 IN_PROGRESS_VERBS = ("Building", "Designing", "Developing", "Implementing", "Prototyping", "Planning")
 RESULT_WORDS = re.compile(
@@ -53,7 +54,7 @@ def verify(cv: dict[str, Any], profile: dict[str, Any]) -> list[str]:
                 continue
             unbuilt = section == "projects" and item.get("status") != "built"
             for b in entry.get("bullets", []):
-                text = b.get("text", "")
+                text = prof_strip_bold(b.get("text", ""))
                 srcs = b.get("sources") or []
                 short = text[:60]
                 if not srcs:

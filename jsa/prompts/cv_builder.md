@@ -32,3 +32,10 @@ You must follow these rules; a checker rejects the CV if any is broken:
    building. No "I am the perfect candidate" clichés.
 7. `keyword_coverage`: list which of the job's keywords the CV matches and which it is missing.
 8. `education_ids`: the education entries to show, most relevant first.
+9. Bold the posting's most important keywords inside bullets with **double asterisks**, the way a
+   recruiter skimming for 6 seconds should see them: 1-2 per bullet, 8-14 across the CV, only
+   terms that appear in the posting and already in the bullet. Never bold whole sentences.
+10. Activities or honors whose profile entry has no bullets get `"bullets": []`. Never write a
+    bullet that just restates the heading.
+11. Lead each bullet with the result or the posting's priority, then how. Spend the most space on
+    the project that best matches the posting's core work.

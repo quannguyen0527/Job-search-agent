@@ -61,5 +61,19 @@ def test_heading_tech_is_short():
     assert heading_tech(long) == ["Go", "gRPC", "Kafka", "Python", "PostgreSQL", "Docker"]
 
 
+def test_government_roles_excluded():
+    for t in ["Forward Deployed Software Engineer, Internship - US Government",
+              "Forward Deployed Software Engineer, New Grad - Intel, US Government"]:
+        assert not ats.is_entry_level_swe({"title": t}, include_internships=True), t
+    assert ats.is_entry_level_swe({"title": "Software Engineer, Public Sector - New Grad"})
+
+
+def test_bold_keywords():
+    from jsa.render import _hb, strip_bold, tex_bold
+    assert tex_bold("Built **REST APIs** & **C#**") == r"Built \textbf{REST APIs} \& \textbf{C\#}"
+    assert _hb("**Go** <x>") == "<b>Go</b> &lt;x&gt;"
+    assert strip_bold("a **b** c") == "a b c"
+
+
 def test_tex_escape():
     assert tex_escape("C# & 100% _x_") == r"C\# \& 100\% \_x\_"
