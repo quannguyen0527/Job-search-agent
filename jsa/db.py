@@ -161,6 +161,7 @@ def add_job(posting: dict[str, Any], status: str = FOUND) -> tuple[str, bool]:
 
 
 def get_job(job_id: str) -> dict[str, Any]:
+    job_id = job_id.strip()
     with connect() as c:
         row = c.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()
         if row is None:
