@@ -21,7 +21,7 @@ def run(job_id: str, profile: dict[str, Any] | None = None) -> dict[str, Any]:
     req = read_json(out / "requirements.json") if (out / "requirements.json").exists() else {}
     kws = ats_score.jd_keywords(req)
 
-    score = ats_score.compute(cv_md, req, profile)
+    score = ats_score.compute(cv_md, req, profile, job)
     (out / "ats_score.md").write_text(ats_score.to_markdown(job, score), encoding="utf-8")
 
     findings = writing.check(cv, kws)

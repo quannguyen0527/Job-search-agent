@@ -64,6 +64,9 @@
 
 \begin{center}
     \textbf{\Huge \scshape ((( name | tex )))} \\ \vspace{1pt}
+((* if headline *))
+    ((( headline | tex ))) \\ \vspace{1pt}
+((* endif *))
     \small ((* for c in contact *))((* if not loop.first *)) $|$ ((* endif *))((* if c.url *))\href{((( c.url )))}{\underline{((( c.label | tex )))}}((* else *))((( c.label | tex )))((* endif *))((* endfor *))
 \end{center}
 

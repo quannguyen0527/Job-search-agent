@@ -99,12 +99,12 @@ def run(job_id: str, feedback: list[str] | None = None, replan: bool = False) ->
 
     req = read_json(out / "requirements.json") if (out / "requirements.json").exists() else {}
     cv = write_cv(job, out, profile, feedback=feedback)
-    problems = verify.verify(cv, profile)
+    problems = verify.verify(cv, profile, job["title"])
     style = writing.hard_problems(writing.check(cv, ats_score.jd_keywords(req)))
     if problems or style:  # one retry; style problems alone never block the CV
         write_json(out / "cv_rejected_draft.json", cv)
         cv = write_cv(job, out, profile, feedback=(feedback or []) + problems + style)
-        problems = verify.verify(cv, profile)
+        problems = verify.verify(cv, profile, job["title"])
     write_json(out / "cv.json", cv)
     report = ["# Honesty check", ""] + ([f"- FAIL: {p}" for p in problems] or ["- PASS: every claim traces to your profile"])
     (out / "verify_report.md").write_text("\n".join(report) + "\n", encoding="utf-8")

@@ -48,7 +48,8 @@ CV = _obj({
     "experience": {"type": "array", "items": ENTRY},
     "projects": {"type": "array", "items": ENTRY},
     "activities": {"type": "array", "items": ENTRY},
-    "skills": _obj({"languages": STRS, "frameworks": STRS, "tools": STRS}),
+    "headline": STR,
+    "skills": _obj({"languages": STRS, "frameworks": STRS, "tools": STRS, "concepts": STRS}),
     "cover_letter": STR,
     "learning_plan": {"type": "array", "items": _obj({
         "skill": STR, "why": STR, "how": STR, "est_hours": {"type": "integer"}})},

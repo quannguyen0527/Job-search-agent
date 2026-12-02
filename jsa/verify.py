@@ -7,6 +7,8 @@ Rules
    with an in-progress verb and claim no results or numbers.
 4. Every skill on the Skills line is one you listed as known or used in a built project.
 5. At most 3 projects: the most relevant built ones, plus optionally one in-progress project.
+7. The headline under your name is the posting's job title (cleaned) plus, optionally, skills
+   you know. No years of experience, no seniority, nothing else.
 6. A bullet names no tool, acronym or proper name that its cited sources and your known skills
    don't contain (so a redraft can't slip in a new technology). See writing.added_terms.
 """
@@ -36,7 +38,28 @@ def _numbers(text: str) -> set[str]:
     return {re.sub(r"[,\s]", "", n.group(0)).lower() for n in NUMBER.finditer(text)}
 
 
-def verify(cv: dict[str, Any], profile: dict[str, Any]) -> list[str]:
+HEADLINE_JOINERS = {"|", "·", "-", "&", "and", "/", ","}
+
+
+def headline_problems(headline: str, job_title: str, known: set[str]) -> list[str]:
+    if not headline.strip():
+        return []
+    title_words = {w.lower() for w in re.findall(r"[\w+#./-]+", job_title)}
+    parts = [p.strip() for p in re.split(r"\s*[|·]\s*", headline) if p.strip()]
+    bad = []
+    for i, part in enumerate(parts):
+        if part.lower() in known:
+            continue
+        words = re.findall(r"[\w+#./-]+", part)
+        extra = [w for w in words if w.lower() not in title_words and w.lower() not in HEADLINE_JOINERS]
+        if extra:
+            bad.append(part)
+    if re.search(r"\d+\+?\s*(years?|yrs?)", headline, re.I) or bad:
+        return [f"headline may only be the posting's job title plus skills you know; fix: {', '.join(bad) or headline}"]
+    return []
+
+
+def verify(cv: dict[str, Any], profile: dict[str, Any], job_title: str = "") -> list[str]:
     problems: list[str] = []
     idx = prof.source_index(profile)
     known = prof.known_skills(profile)
@@ -84,6 +107,8 @@ def verify(cv: dict[str, Any], profile: dict[str, Any]) -> list[str]:
                     if METRIC.search(text) or RESULT_WORDS.search(text):
                         problems.append(
                             f"project '{item['name']}' is not built yet; bullet claims results/numbers: '{short}'")
+
+    problems += headline_problems(cv.get("headline") or "", job_title, known)
 
     for cat, items in (cv.get("skills") or {}).items():
         if len(items) > MAX_SKILLS_PER_CATEGORY:

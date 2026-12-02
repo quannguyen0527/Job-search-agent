@@ -18,7 +18,11 @@ You must follow these rules; a checker rejects the CV if any is broken:
    `in_progress` are not finished: their bullets must start with Building, Designing,
    Developing, Implementing or Prototyping, and must describe what is being built and how. No
    results, metrics or "shipped/launched/reduced/improved" claims.
-4. The Skills line may only contain skills from `skills.known` or the tech of `built` projects.
+4. The Skills lines (`languages`, `frameworks`, `tools`, `concepts`) may only contain skills from
+   `skills.known` or the tech of `built` projects. `concepts` is for CS fundamentals the posting
+   names (Data Structures, Algorithms, Distributed Systems, Unit Testing...). When the posting spells
+   a skill the profile has differently (Postgres / PostgreSQL, Golang / Go, REST API / REST APIs,
+   C/C++ / C++), write it the posting's way: ATS keyword search is literal.
    The profile is the candidate's full skill pool; the CV is a targeted subset. List only skills
    this job asks for or that directly support its stack, ordered by importance to the posting and
    written the way the posting writes them. At most 6 per category. Don't pad with unrelated
@@ -39,3 +43,14 @@ You must follow these rules; a checker rejects the CV if any is broken:
     bullet that just restates the heading.
 11. Lead each bullet with the result or the posting's priority, then how. Spend the most space on
     the project that best matches the posting's core work.
+12. `headline`: one line under the name that recruiters' title search will hit: the posting's job
+    title without year, season, location or team code (e.g. "Software Engineer Intern",
+    "Software Engineer, New Grad"), optionally followed by " | " and 2-3 core skills you know
+    from the posting (e.g. "Software Engineer Intern | C++ | Distributed Systems"). Nothing else:
+    no years of experience, no adjectives.
+13. Work the posting's exact phrases into bullets wherever the cited source supports them
+    ("distributed systems" for a Raft key-value store, "unit tests" for GoogleTest, "full-stack"
+    for a Node.js + React + MySQL app). This is wording, not new facts.
+14. Never use weak openers (Responsible for, Helped, Worked on, Assisted), em dashes, or
+    AI-sounding words (Spearheaded, Leveraged, Utilized, Architected, cutting-edge, robust)
+    unless the posting itself uses that word.

@@ -9,7 +9,16 @@ import yaml
 from . import config, db
 
 SECTIONS = {"edu": "education", "exp": "experience", "proj": "projects", "act": "activities", "story": "stories"}
-SKILL_CATEGORIES = ["languages", "frameworks", "tools"]
+SKILL_CATEGORIES = ["languages", "frameworks", "tools", "concepts"]
+# Spellings postings use for a skill you list another way. Knowing one means knowing the others,
+# so the CV can use the posting's exact wording (ATS search is literal).
+ALIASES = [
+    {"postgresql", "postgres"}, {"go", "golang"}, {"javascript", "js"}, {"typescript", "ts"},
+    {"node.js", "node", "nodejs"}, {"kubernetes", "k8s"}, {"rest apis", "rest api", "rest", "restful apis"},
+    {"c++", "c/c++"}, {"protobuf", "protocol buffers"}, {"aws", "amazon web services"},
+    {"google app engine", "gcp", "google cloud"}, {"ci/cd", "continuous integration"},
+    {"git", "version control"}, {"html/css", "html", "css"},
+]
 
 
 class ProfileMissing(Exception):
@@ -74,6 +83,9 @@ def known_skills(profile: dict[str, Any]) -> set[str]:
     for p in all_projects(profile):
         if p.get("status") == "built":
             skills |= {t.lower() for t in p.get("tech", [])}
+    for group in ALIASES:
+        if skills & group:
+            skills |= group
     return skills
 
 

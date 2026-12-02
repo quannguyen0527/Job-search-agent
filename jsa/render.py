@@ -18,7 +18,8 @@ _TEX_SPECIAL = {
     "_": r"\_", "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}",
 }
 _TEX_RE = re.compile("|".join(re.escape(k) for k in _TEX_SPECIAL))
-SKILL_LABELS = {"languages": "Languages", "frameworks": "Frameworks", "tools": "Developer Tools"}
+SKILL_LABELS = {"languages": "Languages", "frameworks": "Frameworks", "tools": "Developer Tools",
+                "concepts": "Concepts"}
 
 
 def tex_escape(value: Any) -> str:
@@ -131,7 +132,7 @@ def build_context(cv: dict[str, Any], profile: dict[str, Any], job: dict[str, An
                            "bullets": [b["text"] for b in x["bullets"]]})
 
     skills = [(SKILL_LABELS.get(k, k.title()), v) for k, v in (cv.get("skills") or {}).items() if v]
-    return {"name": profile.get("name", ""), "contact": contact, "education": education,
+    return {"name": profile.get("name", ""), "headline": (cv.get("headline") or "").strip(), "contact": contact, "education": education,
             "experience": experience, "projects": projects, "activities": activities,
             "skills": skills, "job_title": job["title"], "company": job["company"]}
 
@@ -141,7 +142,8 @@ def render_tex(ctx: dict[str, Any]) -> str:
 
 
 def render_md(ctx: dict[str, Any]) -> str:
-    out = [f"# {ctx['name']}", " | ".join(c["label"] for c in ctx["contact"]), ""]
+    out = [f"# {ctx['name']}"] + ([ctx["headline"]] if ctx.get("headline") else []) + [
+        " | ".join(c["label"] for c in ctx["contact"]), ""]
     if ctx["education"]:
         out.append("## Education")
         for e in ctx["education"]:
@@ -191,6 +193,7 @@ HTML_CSS = """
 body { font-family: "Latin Modern Roman", "CMU Serif", "Computer Modern", Georgia, "Times New Roman", serif;
        font-size: 10.5pt; line-height: 1.22; color: #000; margin: 0; }
 h1 { font-size: 24pt; font-variant: small-caps; font-weight: bold; text-align: center; margin: 0 0 2pt; }
+.headline { text-align: center; font-size: 11pt; margin-bottom: 2pt; }
 .contact { text-align: center; font-size: 9.5pt; margin-bottom: 6pt; }
 .contact a { color: #000; }
 h2 { font-size: 12.5pt; font-variant: small-caps; font-weight: normal; border-bottom: 0.6pt solid #000;
@@ -211,7 +214,9 @@ def render_html(ctx: dict[str, Any]) -> str:
                          for c in ctx["contact"])
     out = [f"<!doctype html><html><head><meta charset='utf-8'><title>{_h(ctx['name'])}</title>",
            f"<style>{HTML_CSS}</style></head><body>",
-           f"<h1>{_h(ctx['name'])}</h1><div class='contact'>{contact}</div>"]
+           f"<h1>{_h(ctx['name'])}</h1>"
+           + (f"<div class='headline'>{_h(ctx['headline'])}</div>" if ctx.get("headline") else "")
+           + f"<div class='contact'>{contact}</div>"]
 
     def bullets(items: list[str]) -> str:
         return ("<ul>" + "".join(f"<li>{_hb(b)}</li>" for b in items) + "</ul>") if items else ""

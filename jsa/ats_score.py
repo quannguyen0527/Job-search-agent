@@ -1,16 +1,19 @@
 """ATS match score computed by plain code (no LLM), so the same CV always gets the same number.
 
 Sub-scores (weights; a component that can't be scored is dropped and its weight shared out):
-  keyword_match         45%  posting keywords (requirements.json) found on the CV
-  skills_coverage       25%  posting keywords you already know (profile) that the CV shows
+  keyword_match         40%  posting keywords (requirements.json) found on the CV
+  skills_coverage       20%  posting keywords you already know (profile) that the CV shows
+  title_match           15%  the posting's job title in the headline under your name
   section_completeness  15%  email + phone, and Education / Projects-or-Experience / Skills sections
-  date_consistency      15%  share of dates written in one format
+  date_consistency      10%  share of dates written in one format
+
+Keywords about the job rather than the candidate (the company's name, location, "internship",
+"hybrid", "new grad", "0-2 years"...) are listed as "not scored": no CV should contain them.
 
 Missing keywords are split into
   injectable      on your profile but not on this CV: safe to add
   non_injectable  nowhere in your profile: learning plan, never on the CV
 
-Jake's template has no headline/summary, so Resume-Matcher's "title match" isn't scored here.
 Formulas adapted from Resume-Matcher `services/ats.py`
 (https://github.com/srbhr/Resume-Matcher, Apache License 2.0).
 """
@@ -22,7 +25,14 @@ from typing import Any
 from . import profile as prof
 from .render import strip_bold
 
-WEIGHTS = {"keyword_match": 0.45, "skills_coverage": 0.25, "section_completeness": 0.15, "date_consistency": 0.15}
+WEIGHTS = {"keyword_match": 0.40, "skills_coverage": 0.20, "title_match": 0.15,
+           "section_completeness": 0.15, "date_consistency": 0.10}
+LOGISTICS_RE = re.compile(
+    r"\b(intern(ship)?s?|new grad(uate)?|early career|entry[- ]level|hybrid|in[- ]person|on[- ]?site|remote|"
+    r"travel|relocat\w*|summer|fall|spring|winter|20\d\d|\d+\s*-\s*\d+\s*years?|\d+\+?\s*years?|"
+    r"bachelor'?s|master'?s|ph\.?d|bs/ms|degree|graduat\w*|salary|pay|benefits|inferred)\b", re.I)
+_TITLE_NOISE_RE = re.compile(r"\([^)]*\)|\b20\d\d\b|\b(summer|fall|spring|winter)\b|\bBS/MS\b|\s-\s.*$", re.I)
+_TITLE_STOP = {"a", "an", "and", "the", "of", "for", "in", "to", "at", "&", "i", "ii", "iii"}
 
 _YEAR = r"(?:19|20)\d{2}"
 _MONTH = (r"(?i:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?"
@@ -55,6 +65,45 @@ def jd_keywords(req: dict[str, Any]) -> list[str]:
             seen.add(k.strip().lower())
             out.append(k.strip())
     return out
+
+
+def about_the_job(keyword: str, job: dict[str, Any] | None) -> bool:
+    """Keywords that describe the job (company, place, level, logistics), not the candidate."""
+    if LOGISTICS_RE.search(keyword):
+        return True
+    if not job:
+        return False
+    k = keyword.lower()
+    company = (job.get("company") or "").lower()
+    places = {p.strip().lower() for p in re.split(r"[;,]", job.get("location") or "") if p.strip()}
+    title = clean_title(job.get("title") or "").lower()
+    return bool(company and company in k) or k in places or k == title
+
+
+def clean_title(title: str) -> str:
+    """'2027 Summer Intern, BS/MS, Software Engineer, Multiverse' -> 'Intern, Software Engineer, Multiverse'."""
+    t = _TITLE_NOISE_RE.sub("", title)
+    return re.sub(r"\s*,\s*(,\s*)+", ", ", re.sub(r"\s{2,}", " ", t)).strip(" ,-")
+
+
+def _title_words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9+#]+", text.lower()) if w not in _TITLE_STOP}
+
+
+def title_match(headline: str, job_title: str) -> float | None:
+    """100 if the cleaned job title is in the headline, else up to 50 for shared words."""
+    title = clean_title(job_title)
+    want = _title_words(title)
+    if not want:
+        return None
+    if keyword_in_text(title, headline):
+        return 100.0
+    return round(len(want & _title_words(headline)) / len(want) * 50, 1)
+
+
+def headline_of(cv_md: str) -> str:
+    lines = cv_md.splitlines()
+    return lines[1].strip() if len(lines) > 2 and lines[0].startswith("# ") and "@" not in lines[1] else ""
 
 
 def profile_text(profile: dict[str, Any]) -> str:
@@ -93,9 +142,12 @@ def section_completeness(cv_md: str) -> float:
     return round(sum(checks) / len(checks) * 100, 1)
 
 
-def compute(cv_md: str, req: dict[str, Any], profile: dict[str, Any]) -> dict[str, Any]:
+def compute(cv_md: str, req: dict[str, Any], profile: dict[str, Any],
+            job: dict[str, Any] | None = None) -> dict[str, Any]:
     text = strip_bold(cv_md)
-    keywords = jd_keywords(req)
+    all_kws = jd_keywords(req)
+    not_scored = [k for k in all_kws if about_the_job(k, job)]
+    keywords = [k for k in all_kws if k not in not_scored]
     ptext = profile_text(profile)
     known = prof.known_skills(profile)
 
@@ -112,6 +164,7 @@ def compute(cv_md: str, req: dict[str, Any], profile: dict[str, Any]) -> dict[st
     sub: dict[str, float | None] = {
         "keyword_match": round(len(matched) / len(keywords) * 100, 1) if keywords else None,
         "skills_coverage": round(len(shown) / len(skill_kws) * 100, 1) if skill_kws else None,
+        "title_match": title_match(headline_of(cv_md), job["title"]) if job else None,
         "section_completeness": section_completeness(cv_md),
         "date_consistency": date_consistency(cv_md),
     }
@@ -128,8 +181,10 @@ def compute(cv_md: str, req: dict[str, Any], profile: dict[str, Any]) -> dict[st
         tips.append('Write every date in one format (e.g. "Aug. 2024 -- Dec. 2026").')
     if sub["section_completeness"] < 100:
         tips.append("Show email and phone, plus Education, Projects/Experience and Skills sections.")
+    if sub["title_match"] is not None and sub["title_match"] < 100 and job:
+        tips.append(f'Put the job title "{clean_title(job["title"])}" in the headline under your name.')
     return {"score": round(overall), "sub_scores": sub, "matched": matched, "injectable": injectable,
-            "non_injectable": non_injectable, "tips": tips}
+            "non_injectable": non_injectable, "not_scored": not_scored, "tips": tips}
 
 
 def to_markdown(job: dict[str, Any], r: dict[str, Any]) -> str:
@@ -142,5 +197,7 @@ def to_markdown(job: dict[str, Any], r: dict[str, Any]) -> str:
     lines += ["", f"- **Matched ({len(r['matched'])}):** {', '.join(r['matched']) or 'none'}",
               f"- **Injectable ({len(r['injectable'])}):** {', '.join(r['injectable']) or 'none'}",
               f"- **Not in profile ({len(r['non_injectable'])}):** {', '.join(r['non_injectable']) or 'none'}",
+              f"- **Not scored, about the job itself ({len(r.get('not_scored', []))}):** "
+              f"{', '.join(r.get('not_scored', [])) or 'none'}",
               "", "## Tips"] + [f"- {t}" for t in r["tips"] or ["Nothing to fix."]]
     return "\n".join(lines) + "\n"
