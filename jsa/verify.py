@@ -1,0 +1,83 @@
+"""Honesty checker for CVs. Every claim must trace back to your profile.
+
+Rules
+1. Every bullet cites at least one source id (exp:, proj:, edu:, act:, story:) that exists.
+2. Any number in a bullet (50%, 3x, 10k users...) must appear in the cited source's text.
+3. A project that is not `built` may only be described as work in progress: bullets start
+   with an in-progress verb and claim no results or numbers.
+4. Every skill on the Skills line is one you listed as known or used in a built project.
+5. At most 2 projects (you asked for 1-2 big, relevant ones).
+"""
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from . import profile as prof
+
+IN_PROGRESS_VERBS = ("Building", "Designing", "Developing", "Implementing", "Prototyping", "Planning")
+RESULT_WORDS = re.compile(
+    r"\b(reduced|improved|increased|achieved|served|saved|boosted|cut|grew|delivered|launched|shipped|deployed to)\b",
+    re.I,
+)
+NUMBER = re.compile(r"\d[\d,.]*\s*(?:%|x\b|k\b|m\b|ms\b|s\b)?", re.I)
+# A claimed metric: "40%", "3x", "10k", "500+", "200 ms", "1,000 users", or any 2+ digit number.
+METRIC = re.compile(r"(?<![A-Za-z])(\d+(\.\d+)?\s*(%|x\b|k\b|\+|ms\b)|\d[\d,]{1,})", re.I)
+SECTION_PREFIX ={"experience": "exp", "projects": "proj", "activities": "act"}
+
+
+def _numbers(text: str) -> set[str]:
+    return {re.sub(r"[,\s]", "", n.group(0)).lower() for n in NUMBER.finditer(text)}
+
+
+def verify(cv: dict[str, Any], profile: dict[str, Any]) -> list[str]:
+    problems: list[str] = []
+    idx = prof.source_index(profile)
+    known = prof.known_skills(profile)
+
+    for eid in cv.get("education_ids", []):
+        if f"edu:{eid}" not in idx:
+            problems.append(f"education '{eid}' is not in your profile")
+
+    if len(cv.get("projects", [])) > 2:
+        problems.append(f"{len(cv['projects'])} projects selected; use at most 2")
+
+    for section, prefix in SECTION_PREFIX.items():
+        for entry in cv.get(section, []):
+            key = f"{prefix}:{entry.get('id')}"
+            item = idx.get(key)
+            if item is None:
+                problems.append(f"{section} entry '{entry.get('id')}' is not in your profile")
+                continue
+            unbuilt = section == "projects" and item.get("status") != "built"
+            for b in entry.get("bullets", []):
+                text = b.get("text", "")
+                srcs = b.get("sources") or []
+                short = text[:60]
+                if not srcs:
+                    problems.append(f"bullet has no source: '{short}'")
+                    continue
+                missing = [s for s in srcs if s not in idx]
+                if missing:
+                    problems.append(f"bullet cites unknown source {missing}: '{short}'")
+                    continue
+                if key not in srcs:
+                    problems.append(f"bullet under {key} does not cite {key}: '{short}'")
+                src_text = " ".join(prof.item_text(idx[s]) for s in srcs)
+                extra = _numbers(text) - _numbers(src_text)
+                if extra and not unbuilt:
+                    problems.append(f"numbers {sorted(extra)} are not in your profile: '{short}'")
+                if unbuilt:
+                    if not text.startswith(IN_PROGRESS_VERBS):
+                        problems.append(
+                            f"project '{item['name']}' is not built yet; bullet must start with one of "
+                            f"{', '.join(IN_PROGRESS_VERBS)}: '{short}'")
+                    if METRIC.search(text) or RESULT_WORDS.search(text):
+                        problems.append(
+                            f"project '{item['name']}' is not built yet; bullet claims results/numbers: '{short}'")
+
+    for cat, items in (cv.get("skills") or {}).items():
+        for s in items:
+            if s.lower() not in known:
+                problems.append(f"skill '{s}' ({cat}) is not one you know yet; it belongs in the learning plan")
+    return problems

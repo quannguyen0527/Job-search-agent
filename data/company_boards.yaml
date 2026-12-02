@@ -1,0 +1,50 @@
+# Companies the Finder searches, with their official public ATS job-board slug.
+# Every slug below was checked against the live public API on 2026-12-02.
+#
+# These are large tech employers that commonly appear in public H-1B filing data, but this
+# list is a starting point, not proof of sponsorship. Run `jsa import-h1b <csv>` with the
+# USCIS H-1B Employer Data Hub file to rank them by real approval counts, and the Finder
+# still checks every job description for "no sponsorship" wording.
+#
+# Add your own: find the slug in the company's careers-page URL
+#   boards.greenhouse.io/<slug>   jobs.lever.co/<slug>   jobs.ashbyhq.com/<slug>
+# `aliases` helps match the legal employer name in the H-1B data.
+
+companies:
+  - {name: Stripe, ats: greenhouse, slug: stripe}
+  - {name: Airbnb, ats: greenhouse, slug: airbnb}
+  - {name: Databricks, ats: greenhouse, slug: databricks}
+  - {name: Robinhood, ats: greenhouse, slug: robinhood, aliases: [Robinhood Markets]}
+  - {name: Figma, ats: greenhouse, slug: figma}
+  - {name: Coinbase, ats: greenhouse, slug: coinbase}
+  - {name: Datadog, ats: greenhouse, slug: datadog}
+  - {name: Cloudflare, ats: greenhouse, slug: cloudflare}
+  - {name: Discord, ats: greenhouse, slug: discord}
+  - {name: Dropbox, ats: greenhouse, slug: dropbox}
+  - {name: Pinterest, ats: greenhouse, slug: pinterest}
+  - {name: Lyft, ats: greenhouse, slug: lyft}
+  - {name: Instacart, ats: greenhouse, slug: instacart, aliases: [Maplebear]}
+  - {name: Twilio, ats: greenhouse, slug: twilio}
+  - {name: Asana, ats: greenhouse, slug: asana}
+  - {name: Reddit, ats: greenhouse, slug: reddit}
+  - {name: Samsara, ats: greenhouse, slug: samsara}
+  - {name: MongoDB, ats: greenhouse, slug: mongodb}
+  - {name: GitLab, ats: greenhouse, slug: gitlab}
+  - {name: Affirm, ats: greenhouse, slug: affirm}
+  - {name: Brex, ats: greenhouse, slug: brex}
+  - {name: Chime, ats: greenhouse, slug: chime, aliases: [Chime Financial]}
+  - {name: Duolingo, ats: greenhouse, slug: duolingo}
+  - {name: Roblox, ats: greenhouse, slug: roblox}
+  - {name: Scale AI, ats: greenhouse, slug: scaleai}
+  - {name: Anthropic, ats: greenhouse, slug: anthropic}
+  - {name: Okta, ats: greenhouse, slug: okta}
+  - {name: Elastic, ats: greenhouse, slug: elastic}
+  - {name: Palantir, ats: lever, slug: palantir}
+  - {name: Spotify, ats: lever, slug: spotify}
+  - {name: Ramp, ats: ashby, slug: ramp}
+  - {name: Notion, ats: ashby, slug: notion, aliases: [Notion Labs]}
+  - {name: OpenAI, ats: ashby, slug: openai}
+  - {name: Linear, ats: ashby, slug: linear}
+  - {name: Supabase, ats: ashby, slug: supabase}
+  - {name: Replit, ats: ashby, slug: replit}
+  - {name: Snowflake, ats: ashby, slug: snowflake}

@@ -1,0 +1,61 @@
+# TEST DATA ONLY. A fictional person used by the automated tests and the demo run.
+# This is not your profile. Your real one lives at data/profile.yaml (created by `jsa intake`).
+name: Test Candidate
+email: test.candidate@example.com
+phone: "555-0100"
+location: Houston, TX
+links:
+  linkedin: https://linkedin.com/in/test-candidate
+  github: https://github.com/test-candidate
+  website: ""
+work_authorization: "F-1 OPT (STEM OPT eligible); will require H-1B sponsorship in the future"
+education:
+  - id: state-u
+    school: State University
+    location: Houston, TX
+    degree: Bachelor of Science in Computer Science
+    start: Aug. 2022
+    end: May 2026
+    gpa: "3.6"
+    coursework: [Data Structures, Algorithms, Operating Systems, Database Systems, Computer Networks]
+experience:
+  - id: campus-it-dev
+    title: Student Software Developer
+    company: State University IT Services
+    location: Houston, TX
+    start: Sep. 2024
+    end: May 2025
+    bullets:
+      - Built a Flask REST API in Python backed by PostgreSQL to track 1,200 loaner laptops
+      - Wrote pytest unit tests and a GitHub Actions pipeline that runs them on every pull request
+      - Cut manual check-in time from 5 minutes to 1 minute by adding barcode scanning
+projects:
+  - id: study-rooms
+    name: Study Room Booking App
+    status: built
+    tech: [Java, Spring Boot, MySQL]
+    repo_url: https://github.com/test-candidate/study-rooms
+    dates: Jan. 2025 -- Apr. 2025
+    bullets:
+      - Built a team web app with Spring Boot and MySQL for booking library study rooms
+      - Designed the database schema and REST endpoints for bookings and room availability
+skills:
+  known:
+    languages: [Python, Java, SQL, JavaScript]
+    frameworks: [Flask, Spring Boot]
+    tools: [Git, Linux, PostgreSQL, MySQL, GitHub Actions]
+  learning: [Go, Docker]
+activities:
+  - id: acm
+    role: Workshop Lead
+    org: ACM Student Chapter
+    dates: Aug. 2023 -- May 2025
+    bullets:
+      - Ran 6 hands-on Git and Python workshops for new members
+stories:
+  - id: deadline
+    title: Shipping the laptop tracker before move-in week
+    situation: IT needed the laptop tracker live before student move-in, two weeks out
+    task: Finish the API and scanning flow on time
+    action: Cut scope to check-in and check-out, wrote tests first, demoed daily to the IT lead
+    result: Launched on time and handled move-in week without downtime

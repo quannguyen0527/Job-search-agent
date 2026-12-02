@@ -1,0 +1,95 @@
+"""Your profile (data/profile.yaml): the only source of facts the CV builder may use."""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from . import config, db
+
+SECTIONS = {"edu": "education", "exp": "experience", "proj": "projects", "act": "activities", "story": "stories"}
+SKILL_CATEGORIES = ["languages", "frameworks", "tools"]
+
+
+class ProfileMissing(Exception):
+    pass
+
+
+def load(path: Path | None = None) -> dict[str, Any]:
+    p = path or config.profile_path()
+    if not p.exists():
+        raise ProfileMissing(f"No profile at {p}. Run `jsa intake` first.")
+    data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    for key in ["education", "experience", "projects", "activities", "stories"]:
+        data.setdefault(key, [])
+    data.setdefault("skills", {})
+    data["skills"].setdefault("known", {})
+    data["skills"].setdefault("learning", [])
+    for cat in SKILL_CATEGORIES:
+        data["skills"]["known"].setdefault(cat, [])
+    for proj in data["projects"]:
+        proj.setdefault("status", "built")
+        proj.setdefault("tech", [])
+        proj.setdefault("bullets", [])
+    return data
+
+
+def save(data: dict[str, Any], path: Path | None = None) -> Path:
+    p = path or config.profile_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    return p
+
+
+def all_projects(profile: dict[str, Any]) -> list[dict[str, Any]]:
+    """Projects from your profile plus projects the Project Planner designed for you."""
+    out = [dict(p, origin="profile") for p in profile["projects"]]
+    seen = {p["id"] for p in out}
+    for p in db.list_projects():
+        if p["id"] in seen:
+            continue
+        d = p["data"]
+        out.append({
+            "id": p["id"], "name": p["name"], "status": p["status"], "repo_url": p["repo_url"],
+            "tech": d.get("tech", []), "bullets": d.get("resume_bullets", []),
+            "summary": d.get("pitch", ""), "origin": "planner", "job_id": p["job_id"],
+        })
+    return out
+
+
+def source_index(profile: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Map 'exp:<id>', 'proj:<id>', ... to the profile item it points at."""
+    idx: dict[str, dict[str, Any]] = {}
+    for prefix, key in SECTIONS.items():
+        items = all_projects(profile) if key == "projects" else profile[key]
+        for item in items:
+            idx[f"{prefix}:{item['id']}"] = item
+    return idx
+
+
+def known_skills(profile: dict[str, Any]) -> set[str]:
+    """Skills you said you know, plus the tech of projects you have actually built."""
+    skills = {s.lower() for cat in SKILL_CATEGORIES for s in profile["skills"]["known"].get(cat, [])}
+    for p in all_projects(profile):
+        if p.get("status") == "built":
+            skills |= {t.lower() for t in p.get("tech", [])}
+    return skills
+
+
+def item_text(item: dict[str, Any]) -> str:
+    """All the text of a profile item, used to check that numbers in bullets are real."""
+    parts: list[str] = []
+    for v in item.values():
+        if isinstance(v, str):
+            parts.append(v)
+        elif isinstance(v, list):
+            parts.extend(str(x) for x in v)
+    return " ".join(parts)
+
+
+def summary_for_prompt(profile: dict[str, Any]) -> str:
+    """The profile as YAML plus planner projects, for agent prompts."""
+    data = dict(profile)
+    data["projects"] = all_projects(profile)
+    return yaml.safe_dump(data, sort_keys=False, allow_unicode=True)
