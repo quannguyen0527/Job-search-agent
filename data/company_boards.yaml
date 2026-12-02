@@ -48,3 +48,49 @@ companies:
   - {name: Supabase, ats: ashby, slug: supabase}
   - {name: Replit, ats: ashby, slug: replit}
   - {name: Snowflake, ats: ashby, slug: snowflake}
+  # Added 2026-12-02 (slugs checked against the live APIs)
+  - {name: Gusto, ats: greenhouse, slug: gusto}
+  - {name: Toast, ats: greenhouse, slug: toast}
+  - {name: Flexport, ats: greenhouse, slug: flexport}
+  - {name: Squarespace, ats: greenhouse, slug: squarespace}
+  - {name: Nuro, ats: greenhouse, slug: nuro}
+  - {name: Waymo, ats: greenhouse, slug: waymo, aliases: [Waymo LLC]}
+  - {name: Airtable, ats: greenhouse, slug: airtable}
+  - {name: Verkada, ats: greenhouse, slug: verkada}
+  - {name: SoFi, ats: greenhouse, slug: sofi, aliases: [Social Finance]}
+  - {name: Nextdoor, ats: greenhouse, slug: nextdoor}
+  - {name: Yext, ats: greenhouse, slug: yext}
+  - {name: Block, ats: greenhouse, slug: block, aliases: [Block Inc, Square]}
+  - {name: Carta, ats: greenhouse, slug: carta}
+  - {name: Faire, ats: greenhouse, slug: faire}
+  - {name: Peloton, ats: greenhouse, slug: peloton}
+  - {name: Lattice, ats: greenhouse, slug: lattice}
+  - {name: Mixpanel, ats: greenhouse, slug: mixpanel}
+  - {name: PagerDuty, ats: greenhouse, slug: pagerduty}
+  - {name: New Relic, ats: greenhouse, slug: newrelic}
+  - {name: Sumo Logic, ats: greenhouse, slug: sumologic}
+  - {name: Fivetran, ats: greenhouse, slug: fivetran}
+  - {name: Cockroach Labs, ats: greenhouse, slug: cockroachlabs}
+  - {name: Grafana Labs, ats: greenhouse, slug: grafanalabs}
+  - {name: Intercom, ats: greenhouse, slug: intercom}
+  - {name: Gemini, ats: greenhouse, slug: gemini}
+  - {name: DoorDash, ats: greenhouse, slug: doordashusa, aliases: [DoorDash Inc]}
+  - {name: JumpCloud, ats: lever, slug: jumpcloud}
+  - {name: Outreach, ats: lever, slug: outreach}
+  - {name: Zoox, ats: lever, slug: zoox}
+  - {name: Match Group, ats: lever, slug: matchgroup}
+  - {name: Rover, ats: lever, slug: rover}
+  - {name: Plaid, ats: ashby, slug: plaid, aliases: [Plaid Inc]}
+  - {name: Vanta, ats: ashby, slug: vanta}
+  - {name: PostHog, ats: ashby, slug: posthog}
+  - {name: Modal, ats: ashby, slug: modal}
+  - {name: Perplexity, ats: ashby, slug: perplexity}
+  - {name: Harvey, ats: ashby, slug: harvey}
+  - {name: Cohere, ats: ashby, slug: cohere}
+  - {name: ElevenLabs, ats: ashby, slug: elevenlabs}
+  - {name: Lambda, ats: ashby, slug: lambda}
+  - {name: Sierra, ats: ashby, slug: sierra}
+  - {name: Decagon, ats: ashby, slug: decagon}
+  - {name: Hex, ats: ashby, slug: hex}
+  - {name: Runway, ats: ashby, slug: runway}
+  - {name: Cognition, ats: ashby, slug: cognition}

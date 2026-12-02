@@ -78,7 +78,7 @@ jsa add https://job-boards.greenhouse.io/<company>/jobs/<id>   # one posting by 
 ```
 
 How it works:
-1. **Companies**: `data/company_boards.yaml` lists 37 large tech employers with their official
+1. **Companies**: `data/company_boards.yaml` lists 82 tech employers with their official
    Greenhouse / Lever / Ashby job-board slugs (each checked against the live API). Add your own.
 2. **H-1B data (recommended)**: download the free CSV from the
    [USCIS H-1B Employer Data Hub](https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub)
