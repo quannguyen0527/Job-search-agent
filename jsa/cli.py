@@ -250,6 +250,42 @@ def tailor(job: str, target: int = typer.Option(90, help="Stop once the match sc
 
 
 @app.command()
+def batch(top: int = typer.Option(8, help="How many of the best-fitting jobs to tailor"),
+          target: int = typer.Option(90, help="Tailor-loop target score"),
+          rounds: int = typer.Option(2, help="Tailor rounds per job"),
+          per_company: int = typer.Option(3, help="Max postings saved per company"),
+          min_fit: int = typer.Option(50, help="Skip jobs the Finder scores below this")) -> None:
+    """Unattended prep: find -> screen all -> research the top N -> tailor each to gate 2.
+
+    Running this is your approval to research and tailor CVs for the top N jobs. It never
+    submits anything: every job stops at ready_for_review for you.
+    """
+    from .agents import finder, researcher
+    log = lambda m: console.print(m)  # noqa: E731
+    res = finder.discover(None, per_company, False)
+    console.print(f"Finder saved {len(res['added'])} new job(s); dropped {len(res['dropped'])} (no sponsorship)")
+    for j in db.list_jobs(db.FOUND):
+        try:
+            finder.screen(j["id"])
+        except Exception as e:  # keep going on one bad posting
+            console.print(f"[red]screen failed for {j['id']}: {e}[/red]")
+    pool = [j for j in db.list_jobs(db.SCREENED) if (j["fit_score"] or 0) >= min_fit]
+    pool.sort(key=lambda j: j["fit_score"] or 0, reverse=True)
+    picked = pool[:top]
+    console.print("Top picks: " + ", ".join(f"{j['company']} ({int(j['fit_score'])})" for j in picked))
+    for j in picked:
+        try:
+            researcher.run(j["id"])
+            db.advance(j["id"], db.APPROVED, "user", "batch: approved for tailoring")
+            tailor(j["id"], target=target, rounds=rounds)
+        except Exception as e:
+            console.print(f"[red]{j['company']} {j['title']}: {e}[/red]")
+    console.print("\nReady for your review (nothing submitted):")
+    for j in db.list_jobs(db.READY):
+        console.print(f"  {int(j['fit_score'] or 0):>3}/100  {j['company']}: {j['title']}  -> jobs/{j['id']}/application/")
+
+
+@app.command()
 def login() -> None:
     """Sign in to Claude with the CLI bundled in the Agent SDK (only needed without ANTHROPIC_API_KEY)."""
     import subprocess
