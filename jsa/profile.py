@@ -18,7 +18,11 @@ ALIASES = [
     {"c++", "c/c++"}, {"protobuf", "protocol buffers"}, {"aws", "amazon web services"},
     {"google app engine", "gcp", "google cloud"}, {"ci/cd", "continuous integration"},
     {"git", "version control"}, {"html/css", "html", "css"},
+    {"object-oriented programming", "object oriented programming", "oop"},
 ]
+# A posting phrase that names two skills at once counts as known when you know both.
+COMBINED = {("data structures", "algorithms"): {"data structures and algorithms", "data structures & algorithms",
+                                                "dsa"}}
 
 
 class ProfileMissing(Exception):
@@ -86,6 +90,9 @@ def known_skills(profile: dict[str, Any]) -> set[str]:
     for group in ALIASES:
         if skills & group:
             skills |= group
+    for parts, names in COMBINED.items():
+        if all(p in skills for p in parts):
+            skills |= names
     return skills
 
 

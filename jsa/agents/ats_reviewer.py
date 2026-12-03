@@ -62,9 +62,13 @@ def code_fixes(cv: dict[str, Any], r: dict[str, Any], profile: dict[str, Any], j
     spelled = _profile_spelling(profile)
     skills = cv.setdefault("skills", {c: [] for c in CATEGORIES})
     for k in r["injectable"]:
-        if k.lower() not in spelled:
+        if k.lower() in spelled:
+            cat, name = spelled[k.lower()]
+        elif k.lower() in known:  # known under another spelling ("OOP"): use the posting's
+            sib = [s for g in prof.ALIASES if k.lower() in g for s in g if s in spelled]
+            cat, name = (spelled[sib[0]][0] if sib else "concepts"), k
+        else:
             continue
-        cat, name = spelled[k.lower()]
         items = skills.setdefault(cat, [])
         if any(s.lower() == k.lower() for s in items):
             continue
