@@ -51,6 +51,7 @@ MODELS = {
     "interview_prep": "claude-sonnet-5-5",
     "applier": "claude-haiku-5-5",
     "scorer": "claude-sonnet-5-5",
+    "ats_reviewer": "claude-sonnet-5-5",
 }
 
 EFFORT = {
@@ -61,6 +62,9 @@ EFFORT = {
     "interview_prep": "medium",
     "applier": "low",
     "scorer": "medium",
+    "ats_reviewer": "medium",
 }
+
+ATS_TARGET = 85  # the ATS reviewer keeps revising a CV until its code-only ATS score reaches this
 
 FOLLOW_UP_DAYS = 10

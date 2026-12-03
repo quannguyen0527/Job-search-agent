@@ -81,6 +81,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv("JSA_PROFILE", str(prof))
     monkeypatch.setenv("JSA_BACKEND", "fake")
     for name, fn in {"finder": fake_finder, "researcher": fake_researcher, "project_planner": fake_planner,
-                     "cv_builder": fake_cv, "interview_prep": fake_interview, "applier": fake_applier}.items():
+                     "cv_builder": fake_cv, "interview_prep": fake_interview, "applier": fake_applier,
+                     "ats_reviewer": lambda prompt: {}}.items():
         llm.register_fake(name, fn)
     yield tmp_path

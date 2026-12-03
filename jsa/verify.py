@@ -30,6 +30,7 @@ NUMBER = re.compile(r"\d[\d,.]*\s*(?:%|x\b|k\b|m\b|ms\b|s\b)?", re.I)
 # A claimed metric: "40%", "3x", "10k", "500+", "200 ms", "1,000 users", or any 2+ digit number.
 METRIC = re.compile(r"(?<![A-Za-z])(\d+(\.\d+)?\s*(%|x\b|k\b|\+|ms\b)|\d[\d,]{1,})", re.I)
 MAX_SKILLS_PER_CATEGORY = 6
+MAX_SKILLS = {"concepts": 10}  # concepts are short words; other categories keep 6
 MAX_PROJECTS = 3
 SECTION_PREFIX = {"experience": "exp", "projects": "proj", "activities": "act"}
 
@@ -51,7 +52,11 @@ def headline_problems(headline: str, job_title: str, known: set[str]) -> list[st
         if part.lower() in known:
             continue
         words = re.findall(r"[\w+#./-]+", part)
-        extra = [w for w in words if w.lower() not in title_words and w.lower() not in HEADLINE_JOINERS]
+        def in_title(w: str) -> bool:  # "Intern" for a title that says "Internships"
+            w = w.lower()
+            return w in title_words or w in HEADLINE_JOINERS or (
+                len(w) >= 4 and any(t.startswith(w) for t in title_words))
+        extra = [w for w in words if not in_title(w)]
         if extra:
             bad.append(part)
     if re.search(r"\d+\+?\s*(years?|yrs?)", headline, re.I) or bad:
@@ -110,10 +115,14 @@ def verify(cv: dict[str, Any], profile: dict[str, Any], job_title: str = "") -> 
 
     problems += headline_problems(cv.get("headline") or "", job_title, known)
 
+    home = {s.lower(): c for c in prof.SKILL_CATEGORIES for s in profile["skills"]["known"].get(c) or []}
     for cat, items in (cv.get("skills") or {}).items():
-        if len(items) > MAX_SKILLS_PER_CATEGORY:
-            problems.append(f"{len(items)} {cat} listed; keep the {MAX_SKILLS_PER_CATEGORY} most relevant to this job")
+        limit = MAX_SKILLS.get(cat, MAX_SKILLS_PER_CATEGORY)
+        if len(items) > limit:
+            problems.append(f"{len(items)} {cat} listed; keep the {limit} most relevant to this job")
         for s in items:
             if s.lower() not in known:
                 problems.append(f"skill '{s}' ({cat}) is not one you know yet; it belongs in the learning plan")
+            elif home.get(s.lower(), cat) != cat:
+                problems.append(f"skill '{s}' is listed under {cat}; it belongs under {home[s.lower()]}")
     return problems

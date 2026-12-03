@@ -192,7 +192,8 @@ def score(job: str) -> None:
 @app.command()
 def tailor(job: str, target: int = typer.Option(90, help="Stop once the match score reaches this"),
            rounds: int = typer.Option(3, help="Max redraft rounds"),
-           fresh: bool = typer.Option(False, help="Learn from the last score but keep only new drafts")) -> None:
+           fresh: bool = typer.Option(False, help="Learn from the last score but keep only new drafts"),
+           ats_target: int = typer.Option(config.ATS_TARGET, help="ATS reviewer revises each draft up to this code-only score")) -> None:
     """Redraft a job's CV in a loop (draft -> score -> fix) and keep the best-scoring version.
 
     Running this is your approval to (re)write the CV for this job. Every draft still has to
@@ -233,7 +234,7 @@ def tailor(job: str, target: int = typer.Option(90, help="Stop once the match sc
     for i in range(1, rounds + 1):
         if db.get_job(j["id"])["status"] != db.APPROVED:
             db.advance(j["id"], db.APPROVED, "user", f"tailor round {i}")
-        status = cv_builder.run(j["id"], feedback=feedback)
+        status = cv_builder.run(j["id"], feedback=feedback, ats_target=ats_target)
         if status != db.DRAFTED:
             console.print(f"[red]Round {i}: CV failed the honesty check; see verify_report.md[/red]")
             break
@@ -258,6 +259,41 @@ def tailor(job: str, target: int = typer.Option(90, help="Stop once the match sc
         db.update_job(j["id"], fit_score=best[0])
         console.print(f"Kept the best draft: [bold]{best[0]}/100[/bold] ({best[1].name})")
         pipeline.run_job(j["id"], log=lambda m: console.print(m))
+
+
+@app.command()
+def review(job: str, ats_target: int = typer.Option(config.ATS_TARGET, help="Stop once the ATS score reaches this"),
+           rounds: int = typer.Option(3, help="Max review rounds")) -> None:
+    """ATS reviewer on an existing CV: honest keyword fixes until the code-only ATS score hits the target.
+
+    Running this is your approval to revise this job's CV. Every change must pass the honesty checker.
+    """
+    from . import quality, render
+    from .agents import ats_reviewer, read_json, write_json
+    j = db.get_job(job)
+    out = db.job_dir(j["id"])
+    profile = prof.load()
+    req = read_json(out / "requirements.json") if (out / "requirements.json").exists() else {}
+    cv, r, log = ats_reviewer.improve(j, read_json(out / "cv.json"), profile, req, target=ats_target, max_rounds=rounds)
+    (out / "ats_review.md").write_text(ats_reviewer.to_markdown(log, r, ats_target), encoding="utf-8")
+    write_json(out / "cv.json", cv)
+    ctx = render.build_context(cv, profile, j)
+    tex = out / "cv.tex"
+    tex.write_text(render.render_tex(ctx), encoding="utf-8")
+    (out / "cv.md").write_text(render.render_md(ctx), encoding="utf-8")
+    render.build_pdf(tex, ctx)
+    app_dir = out / "application"
+    if app_dir.exists():
+        for name in ("cv.pdf", "cv.md", "cv.tex"):
+            if (out / name).exists():
+                shutil.copy2(out / name, app_dir / name)
+    checks = quality.run(j["id"], profile)
+    for line in log:
+        console.print(f"  {line}")
+    console.print(f"[bold]ATS {r['score']}/100[/bold] ({quality.summary(checks)}); details: jobs/{j['id']}/ats_review.md")
+    if r["score"] < ats_target:
+        console.print(f"Below {ats_target}: best honest keyword match is {ats_reviewer.best_possible(r)}%. "
+                      f"Not in your profile: {', '.join(r['non_injectable'][:10])}")
 
 
 @app.command()

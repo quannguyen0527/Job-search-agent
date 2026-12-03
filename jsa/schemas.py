@@ -56,6 +56,15 @@ CV = _obj({
     "keyword_coverage": _obj({"matched": STRS, "missing": STRS}),
 })
 
+ATS_REVIEW = _obj({
+    "headline": STR,
+    "experience": {"type": "array", "items": ENTRY},
+    "projects": {"type": "array", "items": ENTRY},
+    "activities": {"type": "array", "items": ENTRY},
+    "skills": _obj({"languages": STRS, "frameworks": STRS, "tools": STRS, "concepts": STRS}),
+    "changes": STRS,
+})
+
 INTERVIEW = _obj({
     "coding": {"type": "array", "items": _obj({"topic": STR, "why": STR, "practice": STRS})},
     "system_design": _obj({"prompt": STR, "approach": STRS, "follow_ups": STRS, "note": STR}),

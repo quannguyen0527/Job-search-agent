@@ -128,14 +128,20 @@ including projects you haven't built yet. The system does that without lying on 
 `jsa check [job] [--rebuild]` runs three checks on each CV, and the CV builder and `jsa tailor`
 run them after every draft and feed the fixes back:
 
-- **ATS keyword score** (`ats_score.md`): posting keywords on the CV (45%), skills you know that the
-  posting wants (25%), contact and sections (15%), one date format (15%). Missing keywords are split
+- **ATS keyword score** (`ats_score.md`): posting keywords on the CV (40%), skills you know that the
+  posting wants (20%), the job title in the headline (15%), contact and sections (15%), one date format (10%). Missing keywords are split
   into *injectable* (in your profile, safe to add) and *not in profile* (learning plan only).
 - **PDF parse check** (`ats_check.md`): reads `cv.pdf` back with pdfminer, as an ATS would, and checks
   for readable text, unreadable glyphs, columns, contact details, headings, reading order and how much
   of the CV comes back out.
 - **Writing check** (`writing.md`): weak openers, em dashes, AI-sounding words, first person, long
   bullets and repeated openers.
+
+**ATS reviewer** (`jsa/agents/ats_reviewer.py`, Sonnet): runs after the CV writer, and on its own with
+`jsa review <job>`. It first fixes the headline and Skills line in code, then revises bullets to use the
+posting's exact words where your profile backs them, until the ATS score reaches 85 (`--ats-target`).
+Every revision must pass `verify.py` and raise the score, or it is dropped. It never adds a keyword
+that isn't in your profile; when those cap the score, `ats_review.md` lists them as a learning plan.
 
 `verify.py` also blocks any bullet that names a tool or acronym that its cited sources and your
 known skills don't contain.
@@ -157,6 +163,7 @@ These checks are adapted from [Resume-Matcher](https://github.com/srbhr/Resume-M
 | `jsa mark <job> applied\|interviewing\|offer\|closed` | Track what happened |
 | `jsa project list\|start\|done` | Planned portfolio projects |
 | `jsa check [job] [--rebuild]` | Code-only checks: ATS keyword score, PDF parse check, writing check |
+| `jsa review <job> [--ats-target 85]` | ATS reviewer: honest keyword revisions until the ATS score reaches the target |
 | `jsa skill add <name>` | Add a skill you've learned |
 | `jsa import-h1b <csv>` | Load USCIS H-1B employer data |
 

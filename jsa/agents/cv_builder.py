@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .. import ats_score, db, llm, quality, render, schemas, verify, writing
+from .. import ats_score, config, db, llm, quality, render, schemas, verify, writing
 from .. import profile as prof
 from . import posting_block, read_json, write_json
 
@@ -86,7 +86,8 @@ def coverage_score(cv: dict[str, Any]) -> int:
     return round(100 * m / (m + x)) if m + x else 0
 
 
-def run(job_id: str, feedback: list[str] | None = None, replan: bool = False) -> str:
+def run(job_id: str, feedback: list[str] | None = None, replan: bool = False,
+        ats_target: int | None = None) -> str:
     job = db.get_job(job_id)
     if job["status"] != db.APPROVED:
         raise NotApproved(f"{job['id']} is '{job['status']}'. Run `jsa approve {job['id']}` first.")
@@ -105,6 +106,11 @@ def run(job_id: str, feedback: list[str] | None = None, replan: bool = False) ->
         write_json(out / "cv_rejected_draft.json", cv)
         cv = write_cv(job, out, profile, feedback=(feedback or []) + problems + style)
         problems = verify.verify(cv, profile, job["title"])
+    if not problems:  # ATS reviewer: honest keyword fixes until the ATS score reaches the target
+        from . import ats_reviewer
+        cv, _, log = ats_reviewer.improve(job, cv, profile, req, target=ats_target)
+        (out / "ats_review.md").write_text(ats_reviewer.to_markdown(
+            log, ats_reviewer.score_cv(cv, profile, job, req), ats_target or config.ATS_TARGET), encoding="utf-8")
     write_json(out / "cv.json", cv)
     report = ["# Honesty check", ""] + ([f"- FAIL: {p}" for p in problems] or ["- PASS: every claim traces to your profile"])
     (out / "verify_report.md").write_text("\n".join(report) + "\n", encoding="utf-8")
