@@ -107,7 +107,11 @@ def headline_of(cv_md: str) -> str:
 
 
 def profile_text(profile: dict[str, Any]) -> str:
-    return strip_bold(prof.summary_for_prompt(profile))
+    """Your profile text, with only projects you have built: a planned project's tech isn't yours yet."""
+    import yaml
+    data = dict(profile)
+    data["projects"] = [p for p in prof.all_projects(profile) if p.get("status") == "built"]
+    return strip_bold(yaml.safe_dump(data, sort_keys=False, allow_unicode=True))
 
 
 def skills_line(cv_md: str) -> str:
