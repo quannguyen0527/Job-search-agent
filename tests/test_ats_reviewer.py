@@ -58,3 +58,13 @@ def test_skill_in_wrong_category_is_flagged_and_place_skills_fixes_it():
     placed = ats_reviewer.place_skills(cv, profile, REQ)
     assert "PostgreSQL" in placed["skills"]["tools"] and placed["skills"]["frameworks"] == []
     assert verify.verify(placed, profile, JOB["title"]) == []
+
+
+def test_internships_only_education_hidden_on_full_time_cvs():
+    from jsa.agents.cv_builder import fit_education
+    profile = prof.load()
+    profile["education"][0]["internships_only"] = True
+    first = profile["education"][0]["id"]
+    full_time = fit_education({"education_ids": []}, profile, {"title": "Software Engineer, New Grad"})
+    intern = fit_education({"education_ids": [first]}, profile, {"title": "NVIDIA 2027 Internships: Software Engineering"})
+    assert first not in full_time["education_ids"] and intern["education_ids"] == [first]

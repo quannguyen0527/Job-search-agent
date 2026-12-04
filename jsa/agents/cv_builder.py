@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -86,6 +87,19 @@ def coverage_score(cv: dict[str, Any]) -> int:
     return round(100 * m / (m + x)) if m + x else 0
 
 
+INTERN_TITLE_RE = re.compile(r"\b(intern|interns|internships?|co-?op)\b", re.I)
+
+
+def fit_education(cv: dict[str, Any], profile: dict[str, Any], job: dict[str, Any]) -> dict[str, Any]:
+    """Education marked `internships_only` (e.g. a Master's you start next term) shows only on intern CVs."""
+    if INTERN_TITLE_RE.search(job["title"]):
+        return cv
+    hidden = {e["id"] for e in profile["education"] if e.get("internships_only")}
+    ids = cv.get("education_ids") or [e["id"] for e in profile["education"]]
+    cv["education_ids"] = [i for i in ids if i not in hidden]
+    return cv
+
+
 def run(job_id: str, feedback: list[str] | None = None, replan: bool = False,
         ats_target: int | None = None) -> str:
     job = db.get_job(job_id)
@@ -99,12 +113,12 @@ def run(job_id: str, feedback: list[str] | None = None, replan: bool = False,
     profile = prof.load()  # planner projects are now in the source index
 
     req = read_json(out / "requirements.json") if (out / "requirements.json").exists() else {}
-    cv = write_cv(job, out, profile, feedback=feedback)
+    cv = fit_education(write_cv(job, out, profile, feedback=feedback), profile, job)
     problems = verify.verify(cv, profile, job["title"])
     style = writing.hard_problems(writing.check(cv, ats_score.jd_keywords(req)))
     if problems or style:  # one retry; style problems alone never block the CV
         write_json(out / "cv_rejected_draft.json", cv)
-        cv = write_cv(job, out, profile, feedback=(feedback or []) + problems + style)
+        cv = fit_education(write_cv(job, out, profile, feedback=(feedback or []) + problems + style), profile, job)
         problems = verify.verify(cv, profile, job["title"])
     if not problems:  # ATS reviewer: honest keyword fixes until the ATS score reaches the target
         from . import ats_reviewer
