@@ -12,3 +12,6 @@ jobs/*
 
 # session handoff notes contain personal details; keep local
 HANDOFF.md
+
+# per-job CV copies named by company (personal)
+ready_to_apply/
