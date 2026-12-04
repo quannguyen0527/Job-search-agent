@@ -121,7 +121,7 @@ _SENTENCE_START_RE = re.compile(r"(?:^|[.!?;:]\s+|\n)\W*$")
 # Common words that are capitalized or upper-case on CVs but name no tool/employer.
 NEUTRAL = {"api", "apis", "ui", "ux", "id", "ids", "it", "ok", "us", "u.s", "ci", "cd", "ai", "ml", "os",
            "cs", "ta", "faq", "pr", "prs", "qa", "gpa", "mvp", "rpc", "crud", "json", "http", "https",
-           "sql", "nosql", "e2e", "p95", "p99", "24/7", "1:1", "hpc"}
+           "sql", "nosql", "e2e", "p95", "p99", "24/7", "1:1", "hpc", "cpu", "gpu", "cpus", "gpus", "ram"}
 
 
 def _is_fact(tok: str, sentence_start: bool) -> bool:
