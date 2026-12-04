@@ -68,3 +68,19 @@ def test_internships_only_education_hidden_on_full_time_cvs():
     full_time = fit_education({"education_ids": []}, profile, {"title": "Software Engineer, New Grad"})
     intern = fit_education({"education_ids": [first]}, profile, {"title": "NVIDIA 2027 Internships: Software Engineering"})
     assert first not in full_time["education_ids"] and intern["education_ids"] == [first]
+
+
+def test_implies_is_one_way():
+    from jsa import profile as prof
+    p = {"skills": {"known": {"concepts": ["Deep Learning"]}}, "projects": []}
+    for c in prof.SKILL_CATEGORIES:
+        p["skills"]["known"].setdefault(c, [])
+    import jsa.db as db
+    orig = db.list_projects
+    db.list_projects = lambda *a, **k: []
+    try:
+        assert "machine learning" in prof.known_skills(p)
+        p["skills"]["known"]["concepts"] = ["Machine Learning"]
+        assert "deep learning" not in prof.known_skills(p)
+    finally:
+        db.list_projects = orig

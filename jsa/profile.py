@@ -20,7 +20,16 @@ ALIASES = [
     {"git", "version control"}, {"html/css", "html", "css"},
     {"object-oriented programming", "object oriented programming", "oop"},
     {"posix threads", "pthreads", "multithreading", "multi-threading"},
+    {"benchmarks", "benchmarking", "benchmark"},
 ]
+# One-way: knowing the key means knowing each broader term (deep learning is machine learning;
+# the reverse doesn't hold, so these can't be ALIASES).
+IMPLIES = {
+    "deep learning": {"machine learning", "deep neural networks"},
+    "cuda": {"parallel programming", "accelerated computing", "gpu computing"},
+    "gpu programming": {"parallel programming", "accelerated computing", "accelerator programming"},
+    "profiling": {"performance analysis"},
+}
 # A posting phrase that names two skills at once counts as known when you know both.
 COMBINED = {("data structures", "algorithms"): {"data structures and algorithms", "data structures & algorithms",
                                                 "dsa"}}
@@ -91,6 +100,9 @@ def known_skills(profile: dict[str, Any]) -> set[str]:
     for group in ALIASES:
         if skills & group:
             skills |= group
+    for key, broader in IMPLIES.items():
+        if key in skills:
+            skills |= broader
     for parts, names in COMBINED.items():
         if all(p in skills for p in parts):
             skills |= names
