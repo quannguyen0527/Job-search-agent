@@ -90,6 +90,12 @@ def coverage_score(cv: dict[str, Any]) -> int:
 INTERN_TITLE_RE = re.compile(r"\b(intern|interns|internships?|co-?op)\b", re.I)
 
 
+def tidy(cv: dict[str, Any], profile: dict[str, Any], job: dict[str, Any], req: dict[str, Any]) -> dict[str, Any]:
+    """Code-only cleanup of a draft: right education for the job, each skill in its profile category."""
+    from .ats_reviewer import place_skills
+    return place_skills(fit_education(cv, profile, job), profile, req)
+
+
 def fit_education(cv: dict[str, Any], profile: dict[str, Any], job: dict[str, Any]) -> dict[str, Any]:
     """Education marked `internships_only` (e.g. a Master's you start next term) shows only on intern CVs."""
     if INTERN_TITLE_RE.search(job["title"]):
@@ -113,12 +119,12 @@ def run(job_id: str, feedback: list[str] | None = None, replan: bool = False,
     profile = prof.load()  # planner projects are now in the source index
 
     req = read_json(out / "requirements.json") if (out / "requirements.json").exists() else {}
-    cv = fit_education(write_cv(job, out, profile, feedback=feedback), profile, job)
+    cv = tidy(write_cv(job, out, profile, feedback=feedback), profile, job, req)
     problems = verify.verify(cv, profile, job["title"])
     style = writing.hard_problems(writing.check(cv, ats_score.jd_keywords(req)))
     if problems or style:  # one retry; style problems alone never block the CV
         write_json(out / "cv_rejected_draft.json", cv)
-        cv = fit_education(write_cv(job, out, profile, feedback=(feedback or []) + problems + style), profile, job)
+        cv = tidy(write_cv(job, out, profile, feedback=(feedback or []) + problems + style), profile, job, req)
         problems = verify.verify(cv, profile, job["title"])
     if not problems:  # ATS reviewer: honest keyword fixes until the ATS score reaches the target
         from . import ats_reviewer

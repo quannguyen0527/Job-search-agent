@@ -19,6 +19,7 @@ ALIASES = [
     {"google app engine", "gcp", "google cloud"}, {"ci/cd", "continuous integration"},
     {"git", "version control"}, {"html/css", "html", "css"},
     {"object-oriented programming", "object oriented programming", "oop"},
+    {"posix threads", "pthreads", "multithreading", "multi-threading"},
 ]
 # A posting phrase that names two skills at once counts as known when you know both.
 COMBINED = {("data structures", "algorithms"): {"data structures and algorithms", "data structures & algorithms",
