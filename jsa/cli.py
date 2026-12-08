@@ -13,7 +13,7 @@ from . import config, db, pipeline
 from . import profile as prof
 
 SNAPSHOT_FILES = ("cv.json", "cv.md", "cv.tex", "cv.pdf", "cover_letter.md", "score.md", "score.json",
-                  "quality.json", "ats_score.md", "ats_check.md", "writing.md")
+                  "quality.json", "ats_score.md", "ats_check.md", "writing.md", "cv.html", "verify_report.md")
 
 app = typer.Typer(help="Job search agents: Finder -> Researcher -> CV builder -> Interview prep -> Applier. "
                        "Nothing is ever submitted or sent for you.", no_args_is_help=True)
@@ -258,6 +258,10 @@ def tailor(job: str, target: int = typer.Option(90, help="Stop once the match sc
             shutil.copy2(f, out / f.name)
         db.update_job(j["id"], fit_score=best[0])
         console.print(f"Kept the best draft: [bold]{best[0]}/100[/bold] ({best[1].name})")
+        if db.get_job(j["id"])["status"] == db.NEEDS_ATTENTION:
+            # A later round failed the honesty check; the kept draft passed it, so it moves on.
+            db.advance(j["id"], db.APPROVED, "user", "tailor: keep the best draft")
+            db.advance(j["id"], db.DRAFTED, "cv_builder", f"kept {best[1].name}, which passed the honesty check")
         pipeline.run_job(j["id"], log=lambda m: console.print(m))
 
 
