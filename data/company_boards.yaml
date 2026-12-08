@@ -95,6 +95,115 @@ companies:
   - {name: Runway, ats: ashby, slug: runway}
   - {name: Cognition, ats: ashby, slug: cognition}
 
+  # Added 2026-12-08: probed live against each official public ATS API (job count > 0).
+  # Left out: SpaceX, Rocket Lab, Astranis (ITAR roles are for US persons only).
+  - {name: Twitch, ats: greenhouse, slug: twitch}
+  - {name: Lucid, ats: greenhouse, slug: lucidsoftware}
+  - {name: Benchling, ats: ashby, slug: benchling}
+  - {name: Rubrik, ats: greenhouse, slug: rubrik}
+  - {name: Netskope, ats: greenhouse, slug: netskope}
+  - {name: Zscaler, ats: greenhouse, slug: zscaler}
+  - {name: Snyk, ats: ashby, slug: snyk}
+  - {name: Wiz, ats: greenhouse, slug: wizinc}
+  - {name: Vercel, ats: greenhouse, slug: vercel}
+  - {name: Webflow, ats: ashby, slug: webflow}
+  - {name: Mercury, ats: greenhouse, slug: mercury}
+  - {name: Navan, ats: greenhouse, slug: tripactions}
+  - {name: Checkr, ats: greenhouse, slug: checkr}
+  - {name: Glean, ats: greenhouse, slug: gleanwork}
+  - {name: Amplitude, ats: ashby, slug: amplitude}
+  - {name: Braze, ats: greenhouse, slug: braze}
+  - {name: Iterable, ats: ashby, slug: iterable}
+  - {name: Attentive, ats: greenhouse, slug: attentive}
+  - {name: Klaviyo, ats: greenhouse, slug: klaviyo}
+  - {name: Box, ats: greenhouse, slug: boxinc}
+  - {name: Smartsheet, ats: greenhouse, slug: smartsheet}
+  - {name: Qualtrics, ats: greenhouse, slug: qualtrics}
+  - {name: Motive, ats: greenhouse, slug: gomotive}
+  - {name: Kodiak, ats: greenhouse, slug: kodiak}
+  - {name: Waabi, ats: lever, slug: waabi}
+  - {name: Skydio, ats: ashby, slug: skydio}
+  - {name: Zipline, ats: greenhouse, slug: flyzipline}
+  - {name: Lucid Motors, ats: greenhouse, slug: lucidmotors}
+  - {name: Motional, ats: greenhouse, slug: motional}
+  - {name: SambaNova, ats: greenhouse, slug: sambanovasystems}
+  - {name: Tenstorrent, ats: greenhouse, slug: tenstorrent}
+  - {name: Etched, ats: ashby, slug: etched}
+  - {name: "Character.AI", ats: ashby, slug: character}
+  - {name: Together AI, ats: greenhouse, slug: togetherai}
+  - {name: Anyscale, ats: ashby, slug: anyscale}
+  - {name: Pinecone, ats: ashby, slug: pinecone}
+  - {name: Databento, ats: greenhouse, slug: databento}
+  - {name: Jane Street, ats: greenhouse, slug: janestreet}
+  - {name: Jump Trading, ats: greenhouse, slug: jumptrading}
+  - {name: IMC, ats: greenhouse, slug: imc}
+  - {name: Akuna, ats: greenhouse, slug: akunacapital}
+  - {name: Point72, ats: greenhouse, slug: point72}
+  - {name: Thumbtack, ats: ashby, slug: thumbtack}
+  - {name: Quora, ats: ashby, slug: quora}
+  - {name: Medium, ats: greenhouse, slug: medium}
+  - {name: Patreon, ats: ashby, slug: patreon}
+  - {name: Calendly, ats: greenhouse, slug: calendly}
+  - {name: Zapier, ats: ashby, slug: zapier}
+  - {name: Miro, ats: ashby, slug: miro}
+  - {name: ClickUp, ats: ashby, slug: clickup}
+  - {name: Kong, ats: ashby, slug: kong}
+  - {name: Fastly, ats: greenhouse, slug: fastly}
+  - {name: Netlify, ats: greenhouse, slug: netlify}
+  - {name: Render, ats: ashby, slug: render}
+  - {name: PlanetScale, ats: greenhouse, slug: planetscale}
+  - {name: Neon, ats: ashby, slug: neon}
+  - {name: Temporal, ats: ashby, slug: temporal}
+  - {name: Starburst, ats: greenhouse, slug: starburst}
+  - {name: ClickHouse, ats: ashby, slug: clickhouse}
+  - {name: SingleStore, ats: greenhouse, slug: singlestore}
+  - {name: Redis, ats: ashby, slug: redis}
+  - {name: Yugabyte, ats: greenhouse, slug: yugabyte}
+  - {name: Materialize, ats: ashby, slug: materialize}
+  - {name: Airbyte, ats: ashby, slug: airbyte}
+  - {name: Astronomer, ats: ashby, slug: astronomer}
+  - {name: Sigma Computing, ats: greenhouse, slug: sigmacomputing}
+  - {name: Dataiku, ats: greenhouse, slug: dataiku}
+  - {name: 1Password, ats: ashby, slug: 1password}
+  - {name: Tanium, ats: greenhouse, slug: tanium}
+  - {name: Ripple, ats: greenhouse, slug: ripple}
+  - {name: Circle, ats: ashby, slug: circle}
+  - {name: Anchorage, ats: lever, slug: anchorage}
+  - {name: Fireblocks, ats: greenhouse, slug: fireblocks}
+  - {name: Alchemy, ats: ashby, slug: alchemy}
+  - {name: OpenSea, ats: ashby, slug: opensea}
+  - {name: Nubank, ats: ashby, slug: nubank}
+  - {name: Wealthfront, ats: lever, slug: wealthfront}
+  - {name: Betterment, ats: greenhouse, slug: betterment}
+  - {name: Upstart, ats: greenhouse, slug: upstart}
+  - {name: Adyen, ats: greenhouse, slug: adyen}
+  - {name: Poshmark, ats: ashby, slug: poshmark}
+  - {name: StockX, ats: greenhouse, slug: stockx}
+  - {name: Epic Games, ats: greenhouse, slug: epicgames}
+  - {name: Riot Games, ats: greenhouse, slug: riotgames}
+  - {name: Scopely, ats: greenhouse, slug: scopely}
+  - {name: Coursera, ats: greenhouse, slug: coursera}
+  - {name: Khan Academy, ats: greenhouse, slug: khanacademy}
+  - {name: Oscar Health, ats: greenhouse, slug: oscar}
+  - {name: Ro, ats: lever, slug: ro}
+  - {name: Flatiron, ats: greenhouse, slug: flatironhealth}
+  - {name: Zocdoc, ats: greenhouse, slug: zocdoc}
+  - {name: Headway, ats: ashby, slug: headway}
+  - {name: Komodo, ats: greenhouse, slug: komodohealth}
+  - {name: Abridge, ats: ashby, slug: abridge}
+  - {name: Nuna, ats: ashby, slug: nuna}
+  - {name: Sentry, ats: ashby, slug: sentry}
+  - {name: LaunchDarkly, ats: greenhouse, slug: launchdarkly}
+  - {name: CircleCI, ats: greenhouse, slug: circleci}
+  - {name: JFrog, ats: greenhouse, slug: jfrog}
+  - {name: Poolside, ats: ashby, slug: poolside}
+  - {name: Imbue, ats: greenhouse, slug: imbue}
+  - {name: Figure, ats: greenhouse, slug: figureai}
+  - {name: 1X, ats: ashby, slug: 1x}
+  - {name: Physical Intelligence, ats: ashby, slug: physicalintelligence}
+  - {name: Stack AV, ats: greenhouse, slug: stackav}
+  - {name: Wayve, ats: ashby, slug: wayve}
+
 # Companies' own career sites (no Greenhouse/Lever/Ashby). Read only where robots.txt allows,
 # checked on every run; a site whose rules can't be read is skipped. Google and Netflix
 # disallow automated access, so they aren't here: add their jobs with `jsa add <url>`.
