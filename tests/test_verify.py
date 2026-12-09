@@ -91,3 +91,9 @@ def test_max_three_projects():
     assert not any("at most" in p for p in check(cv))   # 3 is allowed
     cv["projects"].append({"id": "p2", "bullets": []})
     assert any("at most 3" in p for p in check(cv))
+
+
+def test_headline_hyphenated_title_words_count():
+    title = "Software Engineer-Engine-New Grad 2027"
+    assert verify.headline_problems("Software Engineer, New Grad", title, set()) == []
+    assert verify.headline_problems("Senior Software Engineer", title, set())

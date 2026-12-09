@@ -46,6 +46,8 @@ def headline_problems(headline: str, job_title: str, known: set[str]) -> list[st
     if not headline.strip():
         return []
     title_words = {w.lower() for w in re.findall(r"[\w+#./-]+", job_title)}
+    # "Software Engineer-Engine-New Grad": each hyphenated piece is a title word too
+    title_words |= {p for w in list(title_words) for p in w.split("-") if p}
     parts = [p.strip() for p in re.split(r"\s*[|·]\s*", headline) if p.strip()]
     bad = []
     for i, part in enumerate(parts):
