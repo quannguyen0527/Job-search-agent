@@ -217,3 +217,23 @@ career_sites:
   - {name: Intuit, type: workday, host: intuit.wd5.myworkdayjobs.com, tenant: intuit, site: Intuit}
   - {name: Cisco, type: workday, host: cisco.wd5.myworkdayjobs.com, tenant: cisco, site: Cisco_Careers}
   - {name: Walmart, type: workday, host: walmart.wd5.myworkdayjobs.com, tenant: walmart, site: WalmartExternal}
+  # Big tech / large employers on Workday; robots.txt allows the jobs API (checked 2026-12-10).
+  # Not added: Dell, Qualcomm, Accenture, Samsung, Analog Devices, Comcast (robots.txt disallows);
+  # Google, Meta (disallow automated collection); Apple (robots.txt unreadable); Visa (rate-limited).
+  - {name: HPE, type: workday, host: hpe.wd5.myworkdayjobs.com, tenant: hpe, site: Jobsathpe}
+  - {name: Intel, type: workday, host: intel.wd1.myworkdayjobs.com, tenant: intel, site: External}
+  - {name: Mastercard, type: workday, host: mastercard.wd1.myworkdayjobs.com, tenant: mastercard, site: CorporateCareers}
+  - {name: Boeing, type: workday, host: boeing.wd1.myworkdayjobs.com, tenant: boeing, site: EXTERNAL_CAREERS}
+  - {name: Target, type: workday, host: target.wd5.myworkdayjobs.com, tenant: target, site: targetcareers}
+  - {name: Chevron, type: workday, host: chevron.wd5.myworkdayjobs.com, tenant: chevron, site: jobs}
+  - {name: Workday, type: workday, host: workday.wd5.myworkdayjobs.com, tenant: workday, site: Workday}
+  - {name: Zillow, type: workday, host: zillow.wd5.myworkdayjobs.com, tenant: zillow, site: Zillow_Group_External}
+  - {name: Red Hat, type: workday, host: redhat.wd5.myworkdayjobs.com, tenant: redhat, site: jobs}
+  - {name: Autodesk, type: workday, host: autodesk.wd1.myworkdayjobs.com, tenant: autodesk, site: Ext}
+  - {name: Micron, type: workday, host: micron.wd1.myworkdayjobs.com, tenant: micron, site: External}
+  - {name: Motorola Solutions, type: workday, host: motorolasolutions.wd5.myworkdayjobs.com, tenant: motorolasolutions, site: Careers}
+  - {name: Expedia, type: workday, host: expedia.wd108.myworkdayjobs.com, tenant: expedia, site: search}
+  - {name: Fidelity, type: workday, host: fmr.wd1.myworkdayjobs.com, tenant: fmr, site: FidelityCareers}
+  - {name: Bank of America, type: workday, host: ghr.wd1.myworkdayjobs.com, tenant: ghr, site: Lateral-US}
+  - {name: Wells Fargo, type: workday, host: wf.wd1.myworkdayjobs.com, tenant: wf, site: WellsFargoJobs}
+  - {name: Broadcom, type: workday, host: broadcom.wd1.myworkdayjobs.com, tenant: broadcom, site: External_Career}
